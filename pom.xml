@@ -33,7 +33,7 @@
 
     <ciManagement>
         <system>jenkins</system>
-        <url>https://ci.codemc.org/job/BentoBoxWorld/job/DeathChest</url>
+        <url>https://ci.codemc.io/job/BentoBoxWorld/job/DeathChest</url>
     </ciManagement>
 
     <issueManagement>
@@ -44,14 +44,14 @@
     <distributionManagement>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
     </distributionManagement>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <!-- Non-Minecraft dependencies -->
         <junit.version>5.10.2</junit.version>
         <mockito.version>5.11.0</mockito.version>
@@ -113,13 +113,13 @@
         </repository>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
             <releases><enabled>true</enabled></releases>
             <snapshots><enabled>true</enabled></snapshots>
         </repository>
         <repository>
             <id>codemc-repo</id>
-            <url>https://repo.codemc.org/repository/maven-public/</url>
+            <url>https://repo.codemc.io/repository/maven-public/</url>
             <releases><enabled>true</enabled></releases>
             <snapshots><enabled>false</enabled></snapshots>
         </repository>
