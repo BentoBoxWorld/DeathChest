@@ -105,6 +105,11 @@ public class Settings implements ConfigObject {
     private boolean protectFromExplosions = true;
 
     @ConfigComment("")
+    @ConfigComment("Stop hoppers and hopper minecarts pulling items out of death chests.")
+    @ConfigEntry(path = "chest.protect-from-hoppers")
+    private boolean protectFromHoppers = true;
+
+    @ConfigComment("")
     @ConfigComment("Store the player's experience in the chest and give it back when it is opened.")
     @ConfigEntry(path = "experience.store")
     private boolean storeExperience = true;
@@ -234,6 +239,14 @@ public class Settings implements ConfigObject {
 
     public void setProtectFromExplosions(boolean protectFromExplosions) {
         this.protectFromExplosions = protectFromExplosions;
+    }
+
+    public boolean isProtectFromHoppers() {
+        return protectFromHoppers;
+    }
+
+    public void setProtectFromHoppers(boolean protectFromHoppers) {
+        this.protectFromHoppers = protectFromHoppers;
     }
 
     public boolean isStoreExperience() {

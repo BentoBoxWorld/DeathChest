@@ -106,6 +106,13 @@ public class DeathChestManager {
     }
 
     /**
+     * @return true if at least one death chest is placed in a world
+     */
+    public boolean hasPlacedChests() {
+        return !byLocation.isEmpty();
+    }
+
+    /**
      * @param owner player uuid
      * @return that player's death chests, newest first
      */
