@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Death chests"
+      description: "<gray>Who may open and break other players' death chests on the island</gray>"
+      hint: "<red>You cannot open this death chest.</red>"
 deathchest:
   # Floating text shown above a death chest. MiniMessage formatting, may be several lines,
   # and [player] is replaced with the name of the player who died. Blank it to turn

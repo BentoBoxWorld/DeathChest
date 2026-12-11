@@ -223,15 +223,10 @@ public class ChestListener implements Listener {
         if (owner == null || owner.equals(player.getUniqueId())) {
             return true;
         }
-        if (!addon.getSettings().isTeamAccess()) {
-            return false;
-        }
-        // Team access means the island the chest sits on, so a chest that landed on the
-        // owner's island is shared with that island's team and no one else.
+        // Anyone else needs the island's DEATH_CHEST_ACCESS rank where the chest sits
         Location chestLocation = chest.getChestLoc();
         return chestLocation != null && addon.getIslands().getIslandAt(chestLocation)
-                .map(island -> island.getMemberSet().contains(player.getUniqueId())
-                        && island.getMemberSet().contains(owner))
+                .map(island -> island.isAllowed(User.getInstance(player), addon.getAccessFlag()))
                 .orElse(false);
     }
 }
