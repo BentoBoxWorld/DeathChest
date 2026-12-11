@@ -55,6 +55,9 @@ chest:
   #
   # Stop death chests being blown up by creepers, TNT and so on.
   protect-from-explosions: true
+  #
+  # Stop hoppers and hopper minecarts pulling items out of death chests.
+  protect-from-hoppers: true
 experience:
   #
   # Store the player's experience in the chest and give it back when it is opened.

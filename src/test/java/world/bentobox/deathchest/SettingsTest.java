@@ -34,6 +34,7 @@ class SettingsTest {
         assertEquals(3, settings.getMaxChestsPerPlayer());
         assertTrue(settings.isTeamAccess());
         assertTrue(settings.isProtectFromExplosions());
+        assertTrue(settings.isProtectFromHoppers());
         assertTrue(settings.isStoreExperience());
         assertEquals(100, settings.getExperiencePercent());
         assertTrue(settings.isNotifyOnDeath());
@@ -98,6 +99,8 @@ class SettingsTest {
         assertFalse(settings.isTeamAccess());
         settings.setProtectFromExplosions(false);
         assertFalse(settings.isProtectFromExplosions());
+        settings.setProtectFromHoppers(false);
+        assertFalse(settings.isProtectFromHoppers());
         settings.setStoreExperience(false);
         assertFalse(settings.isStoreExperience());
         settings.setNotifyOnDeath(false);

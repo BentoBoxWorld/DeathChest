@@ -13,6 +13,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import world.bentobox.bentobox.api.localization.TextVariables;
@@ -123,6 +124,23 @@ public class ChestListener implements Listener {
     public void onBlockExplode(BlockExplodeEvent e) {
         if (addon.getSettings().isProtectFromExplosions()) {
             e.blockList().removeIf(b -> manager().getChestAt(b.getLocation()).isPresent());
+        }
+    }
+
+    /**
+     * Stop hoppers and hopper minecarts pulling items out of a death chest. Moving items into
+     * a death chest is harmless, so only the source is checked.
+     *
+     * @param e inventory move event
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onInventoryMove(InventoryMoveItemEvent e) {
+        // This event fires very often, so skip the location lookup when it can't matter
+        if (!addon.getSettings().isProtectFromHoppers() || !manager().hasPlacedChests()) {
+            return;
+        }
+        if (manager().getChestAt(e.getSource().getLocation()).isPresent()) {
+            e.setCancelled(true);
         }
     }
 

@@ -364,6 +364,15 @@ class DeathChestManagerTest extends CommonTestSetup {
     }
 
     @Test
+    void testHasPlacedChestsFollowsCreateAndDelete() {
+        assertFalse(manager.hasPlacedChests());
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        assertTrue(manager.hasPlacedChests());
+        manager.delete(chest);
+        assertFalse(manager.hasPlacedChests());
+    }
+
+    @Test
     void testGetChestAtNullIsEmpty() {
         assertTrue(manager.getChestAt(null).isEmpty());
     }

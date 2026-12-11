@@ -23,6 +23,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
@@ -226,6 +227,57 @@ class ChestListenerTest extends CommonTestSetup {
         listener.onEntityExplode(getExplodeEvent(entity, chestLocation, blocks));
 
         assertEquals(1, blocks.size());
+    }
+
+    private InventoryMoveItemEvent moveFrom(Location sourceLocation) {
+        Inventory source = mock(Inventory.class);
+        when(source.getLocation()).thenReturn(sourceLocation);
+        InventoryMoveItemEvent event = mock(InventoryMoveItemEvent.class);
+        when(event.getSource()).thenReturn(source);
+        return event;
+    }
+
+    @Test
+    void testHopperCannotPullFromDeathChest() {
+        when(manager.hasPlacedChests()).thenReturn(true);
+        InventoryMoveItemEvent event = moveFrom(chestLocation);
+
+        listener.onInventoryMove(event);
+
+        verify(event).setCancelled(true);
+    }
+
+    @Test
+    void testHopperCanPullFromOtherChests() {
+        when(manager.hasPlacedChests()).thenReturn(true);
+        when(manager.getChestAt(any(Location.class))).thenReturn(Optional.empty());
+        InventoryMoveItemEvent event = moveFrom(chestLocation);
+
+        listener.onInventoryMove(event);
+
+        verify(event, never()).setCancelled(true);
+    }
+
+    @Test
+    void testHopperProtectionCanBeTurnedOff() {
+        settings.setProtectFromHoppers(false);
+        when(manager.hasPlacedChests()).thenReturn(true);
+        InventoryMoveItemEvent event = moveFrom(chestLocation);
+
+        listener.onInventoryMove(event);
+
+        verify(event, never()).setCancelled(true);
+    }
+
+    @Test
+    void testHopperCheckSkippedWhenNoChestsArePlaced() {
+        when(manager.hasPlacedChests()).thenReturn(false);
+        InventoryMoveItemEvent event = moveFrom(chestLocation);
+
+        listener.onInventoryMove(event);
+
+        verify(event, never()).getSource();
+        verify(event, never()).setCancelled(true);
     }
 
     @Test
