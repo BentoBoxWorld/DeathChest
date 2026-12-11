@@ -82,7 +82,7 @@ the record survives and turns into a held chest that can be claimed with the com
 
 ## Building
 
-Requires JDK 25 to build (Paper 26.1.2 and BentoBox 3.18.1 ship Java 25 bytecode); the addon's
+Requires JDK 25 to build (Paper 26.4 and BentoBox 3.18.1 ship Java 25 bytecode); the addon's
 own sources are compiled at release 21.
 
 ```bash
