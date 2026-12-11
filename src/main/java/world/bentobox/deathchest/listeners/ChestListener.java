@@ -1,9 +1,17 @@
 package world.bentobox.deathchest.listeners;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.DoubleChest;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -11,10 +19,13 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
@@ -28,6 +39,9 @@ import world.bentobox.deathchest.data.DeathChestRecord;
  * @author tastybento
  */
 public class ChestListener implements Listener {
+
+    private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH,
+            BlockFace.WEST);
 
     private final DeathChest addon;
 
@@ -71,11 +85,7 @@ public class ChestListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onClose(InventoryCloseEvent e) {
-        Location location = e.getInventory().getLocation();
-        if (location == null) {
-            return;
-        }
-        manager().getChestAt(location).ifPresent(chest -> manager().refill(chest));
+        deathChestsIn(e.getInventory()).forEach(chest -> manager().refill(chest));
     }
 
     /**
@@ -139,9 +149,68 @@ public class ChestListener implements Listener {
         if (!addon.getSettings().isProtectFromHoppers() || !manager().hasPlacedChests()) {
             return;
         }
-        if (manager().getChestAt(e.getSource().getLocation()).isPresent()) {
+        if (deathChestsIn(e.getSource()).findAny().isPresent()) {
             e.setCancelled(true);
         }
+    }
+
+    /**
+     * Stop a chest placed beside a death chest from joining it into a double chest. A double
+     * chest shares one inventory, so a hopper under the ordinary half could empty the death
+     * chest. The merge is undone a tick later, once the placement and its neighbour updates
+     * have finished.
+     *
+     * @param e place event
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent e) {
+        Block placed = e.getBlockPlaced();
+        if (!manager().hasPlacedChests() || !(placed.getBlockData() instanceof Chest)) {
+            return;
+        }
+        List<Block> deathChests = SIDES.stream().map(placed::getRelative)
+                .filter(b -> manager().getChestAt(b.getLocation()).isPresent()).toList();
+        if (!deathChests.isEmpty()) {
+            Bukkit.getScheduler().runTask(addon.getPlugin(), () -> {
+                makeSingle(placed);
+                deathChests.forEach(ChestListener::makeSingle);
+            });
+        }
+    }
+
+    /**
+     * Turn half of a double chest back into a single chest, without physics so it does not
+     * connect again.
+     *
+     * @param block block to fix
+     */
+    private static void makeSingle(Block block) {
+        BlockData data = block.getBlockData();
+        if (data instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+            chest.setType(Chest.Type.SINGLE);
+            block.setBlockData(chest, false);
+        }
+    }
+
+    /**
+     * Find the death chests behind an inventory. A double chest has two halves, and its
+     * inventory location is the midpoint between them, so each half is checked by its own
+     * location.
+     *
+     * @param inventory inventory to check
+     * @return the death chest records for this inventory, usually none and at most two
+     */
+    private Stream<DeathChestRecord> deathChestsIn(Inventory inventory) {
+        InventoryHolder holder = inventory.getHolder(false);
+        if (holder instanceof DoubleChest doubleChest) {
+            return Stream.of(doubleChest.getLeftSide(false), doubleChest.getRightSide(false))
+                    .map(ChestListener::locationOf).flatMap(loc -> manager().getChestAt(loc).stream());
+        }
+        return manager().getChestAt(inventory.getLocation()).stream();
+    }
+
+    private static Location locationOf(InventoryHolder half) {
+        return half instanceof org.bukkit.block.Chest chest ? chest.getLocation() : null;
     }
 
     /**

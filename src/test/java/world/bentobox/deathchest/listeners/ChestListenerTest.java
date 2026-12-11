@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,14 +22,18 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.DoubleChest;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -278,6 +285,128 @@ class ChestListenerTest extends CommonTestSetup {
 
         verify(event, never()).getSource();
         verify(event, never()).setCancelled(true);
+    }
+
+    /**
+     * A double chest made of an ordinary chest at x=4 and a death chest at x=5. Its inventory
+     * location is the midpoint, which floors to the ordinary half.
+     */
+    private Inventory doubleChestWithDeathChestOnTheRight() {
+        Location ordinaryLocation = new Location(gameWorld, 4, 70, 5);
+        org.bukkit.block.Chest left = mock(org.bukkit.block.Chest.class);
+        when(left.getLocation()).thenReturn(ordinaryLocation);
+        org.bukkit.block.Chest right = mock(org.bukkit.block.Chest.class);
+        when(right.getLocation()).thenReturn(chestLocation);
+        DoubleChest doubleChest = mock(DoubleChest.class);
+        when(doubleChest.getLeftSide(false)).thenReturn(left);
+        when(doubleChest.getRightSide(false)).thenReturn(right);
+        Inventory inventory = mock(Inventory.class);
+        when(inventory.getHolder(false)).thenReturn(doubleChest);
+        when(inventory.getLocation()).thenReturn(new Location(gameWorld, 4.5, 70, 5));
+        when(manager.getChestAt(any(Location.class))).thenReturn(Optional.empty());
+        when(manager.getChestAt(chestLocation)).thenReturn(Optional.of(chest));
+        return inventory;
+    }
+
+    @Test
+    void testHopperCannotPullFromEitherHalfOfADoubleChest() {
+        when(manager.hasPlacedChests()).thenReturn(true);
+        Inventory source = doubleChestWithDeathChestOnTheRight();
+        InventoryMoveItemEvent event = mock(InventoryMoveItemEvent.class);
+        when(event.getSource()).thenReturn(source);
+
+        listener.onInventoryMove(event);
+
+        verify(event).setCancelled(true);
+    }
+
+    @Test
+    void testCloseOfADoubleChestRefillsTheDeathChestHalf() {
+        Inventory inventory = doubleChestWithDeathChestOnTheRight();
+        InventoryView view = mock(InventoryView.class);
+        when(view.getTopInventory()).thenReturn(inventory);
+        when(view.getPlayer()).thenReturn(mockPlayer);
+
+        listener.onClose(new InventoryCloseEvent(view));
+
+        verify(manager).refill(chest);
+    }
+
+    /**
+     * A chest placed just west of the death chest, which joined up with it.
+     */
+    private BlockPlaceEvent placeBesideDeathChest(Chest placedData, Chest deathChestData) {
+        when(manager.hasPlacedChests()).thenReturn(true);
+        when(manager.getChestAt(any(Location.class))).thenReturn(Optional.empty());
+        when(manager.getChestAt(chestLocation)).thenReturn(Optional.of(chest));
+        when(chestBlock.getBlockData()).thenReturn(deathChestData);
+
+        Block placed = mock(Block.class);
+        when(placed.getBlockData()).thenReturn(placedData);
+        Block other = mock(Block.class);
+        when(other.getLocation()).thenReturn(new Location(gameWorld, 0, 70, 0));
+        when(placed.getRelative(any(BlockFace.class))).thenReturn(other);
+        when(placed.getRelative(BlockFace.EAST)).thenReturn(chestBlock);
+
+        doAnswer(invocation -> {
+            invocation.<Runnable>getArgument(1).run();
+            return null;
+        }).when(sch).runTask(any(), any(Runnable.class));
+        return new BlockPlaceEvent(placed, null, other, new ItemStack(Material.CHEST), mockPlayer, true,
+                org.bukkit.inventory.EquipmentSlot.HAND);
+    }
+
+    @Test
+    void testChestPlacedBesideADeathChestIsKeptSingle() {
+        Chest placedData = mock(Chest.class);
+        when(placedData.getType()).thenReturn(Chest.Type.LEFT);
+        Chest deathChestData = mock(Chest.class);
+        when(deathChestData.getType()).thenReturn(Chest.Type.RIGHT);
+        BlockPlaceEvent e = placeBesideDeathChest(placedData, deathChestData);
+
+        listener.onPlace(e);
+
+        verify(placedData).setType(Chest.Type.SINGLE);
+        verify(e.getBlockPlaced()).setBlockData(placedData, false);
+        verify(deathChestData).setType(Chest.Type.SINGLE);
+        verify(chestBlock).setBlockData(deathChestData, false);
+    }
+
+    @Test
+    void testChestPlacedAwayFromDeathChestsIsLeftAlone() {
+        Chest placedData = mock(Chest.class);
+        Chest deathChestData = mock(Chest.class);
+        BlockPlaceEvent e = placeBesideDeathChest(placedData, deathChestData);
+        when(manager.getChestAt(chestLocation)).thenReturn(Optional.empty());
+
+        listener.onPlace(e);
+
+        verify(sch, never()).runTask(any(), any(Runnable.class));
+        verify(e.getBlockPlaced(), never()).setBlockData(any(), anyBoolean());
+    }
+
+    @Test
+    void testNonChestBlockPlacedBesideADeathChestIsIgnored() {
+        BlockPlaceEvent e = placeBesideDeathChest(mock(Chest.class), mock(Chest.class));
+        when(e.getBlockPlaced().getBlockData()).thenReturn(mock(org.bukkit.block.data.BlockData.class));
+
+        listener.onPlace(e);
+
+        verify(sch, never()).runTask(any(), any(Runnable.class));
+    }
+
+    @Test
+    void testSingleChestsAreNotRewritten() {
+        Chest placedData = mock(Chest.class);
+        when(placedData.getType()).thenReturn(Chest.Type.SINGLE);
+        Chest deathChestData = mock(Chest.class);
+        when(deathChestData.getType()).thenReturn(Chest.Type.SINGLE);
+        BlockPlaceEvent e = placeBesideDeathChest(placedData, deathChestData);
+
+        listener.onPlace(e);
+
+        verify(e.getBlockPlaced(), never()).setBlockData(any(), anyBoolean());
+        verify(chestBlock, never()).setBlockData(any(), eq(false));
     }
 
     @Test
