@@ -320,6 +320,32 @@ public class DeathChestManager {
     }
 
     /**
+     * Hand a whole death chest back to a player: what the addon is holding and, if the chest
+     * block is still there, what is in it. The block and the record are then removed.
+     *
+     * @param player player to give to
+     * @param chest  record to restore
+     * @return number of item stacks handed over
+     */
+    public int restore(@NonNull Player player, @NonNull DeathChestRecord chest) {
+        List<ItemStack> items = new ArrayList<>(readItems(chest));
+        Block block = getBlock(chest);
+        if (block != null && block.getState() instanceof Container container) {
+            for (ItemStack item : container.getInventory().getContents()) {
+                if (item != null && !item.getType().isAir()) {
+                    items.add(item);
+                }
+            }
+            container.getInventory().clear();
+            block.setType(Material.AIR, false);
+        }
+        chest.setItems(ItemSerializer.toBase64(items));
+        int given = claim(player, chest);
+        delete(chest);
+        return given;
+    }
+
+    /**
      * Give a player the experience held by a chest they have just opened.
      *
      * @param player player opening the chest

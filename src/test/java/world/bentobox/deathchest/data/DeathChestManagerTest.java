@@ -321,6 +321,22 @@ class DeathChestManagerTest extends CommonTestSetup {
     }
 
     @Test
+    void testRestoreGivesEverythingAndDeletesTheRecord() {
+        PlayerInventory playerInv = mock(PlayerInventory.class);
+        when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
+        when(mockPlayer.getInventory()).thenReturn(playerInv);
+        when(im.getProtectedIslandAt(any(Location.class))).thenReturn(Optional.empty());
+        when(im.getIsland(any(World.class), any(UUID.class))).thenReturn(null);
+        DeathChestRecord chest = manager.createChest(mockPlayer,
+                new ArrayList<>(List.of(new ItemStack(Material.DIAMOND, 2))), 30);
+
+        assertEquals(1, manager.restore(mockPlayer, chest));
+
+        verify(mockPlayer).giveExp(30);
+        assertTrue(manager.getChests(uuid).isEmpty());
+    }
+
+    @Test
     void testClaimTwiceGivesNothingTheSecondTime() {
         PlayerInventory playerInv = mock(PlayerInventory.class);
         when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
