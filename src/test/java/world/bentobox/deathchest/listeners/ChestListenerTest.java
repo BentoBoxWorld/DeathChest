@@ -321,6 +321,19 @@ class ChestListenerTest extends CommonTestSetup {
     }
 
     @Test
+    void testHopperCanPullFromOrdinaryDoubleChest() {
+        when(manager.hasPlacedChests()).thenReturn(true);
+        Inventory source = doubleChestWithDeathChestOnTheRight();
+        when(manager.getChestAt(chestLocation)).thenReturn(Optional.empty());
+        InventoryMoveItemEvent event = mock(InventoryMoveItemEvent.class);
+        when(event.getSource()).thenReturn(source);
+
+        listener.onInventoryMove(event);
+
+        verify(event, never()).setCancelled(true);
+    }
+
+    @Test
     void testCloseOfADoubleChestRefillsTheDeathChestHalf() {
         Inventory inventory = doubleChestWithDeathChestOnTheRight();
         InventoryView view = mock(InventoryView.class);
