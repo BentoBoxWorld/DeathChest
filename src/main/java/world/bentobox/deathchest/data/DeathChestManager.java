@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.Nullable;
 
+import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.deathchest.DeathChest;
@@ -147,8 +148,9 @@ public class DeathChestManager {
         chest.setDeathLoc(player.getLocation());
         chest.setDeathTime(System.currentTimeMillis());
         chest.setExperience(xp);
-        if (settings.getExpiryMinutes() > 0) {
-            chest.setExpiryTime(chest.getDeathTime() + settings.getExpiryMinutes() * 60_000L);
+        int expiryMinutes = permissionValue(player, "deathchest.expiry", settings.getExpiryMinutes());
+        if (expiryMinutes > 0) {
+            chest.setExpiryTime(chest.getDeathTime() + expiryMinutes * 60_000L);
         }
 
         List<ItemStack> remaining = new ArrayList<>(drops);
@@ -165,8 +167,22 @@ public class DeathChestManager {
         indexLocation(chest);
         addon.getHolograms().spawn(chest);
         handler.saveObjectAsync(chest);
-        enforceMaxChests(player.getUniqueId());
+        enforceMaxChests(player.getUniqueId(),
+                permissionValue(player, "deathchest.maxchests", settings.getMaxChestsPerPlayer()));
         return chest;
+    }
+
+    /**
+     * Read a number from a player's [gamemode].deathchest.[name].[number] permission.
+     *
+     * @param player       player to check
+     * @param name         permission name after the game mode prefix
+     * @param defaultValue value from config.yml, used when the player has no such permission
+     * @return the number, where 0 means no limit
+     */
+    private int permissionValue(@NonNull Player player, String name, int defaultValue) {
+        String prefix = addon.getPlugin().getIWM().getPermissionPrefix(player.getWorld());
+        return User.getInstance(player).getPermissionValue(prefix + name, defaultValue);
     }
 
     /**
@@ -404,12 +420,12 @@ public class DeathChestManager {
     }
 
     /**
-     * Expire a player's oldest chests until they are within the configured limit.
+     * Expire a player's oldest chests until they are within their limit.
      *
      * @param owner player uuid
+     * @param max   most chests the player may have, 0 for no limit
      */
-    private void enforceMaxChests(@NonNull UUID owner) {
-        int max = addon.getSettings().getMaxChestsPerPlayer();
+    private void enforceMaxChests(@NonNull UUID owner, int max) {
         if (max <= 0) {
             return;
         }
