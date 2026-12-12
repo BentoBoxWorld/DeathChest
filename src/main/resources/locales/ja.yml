@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "デスチェスト"
+      description: "<gray>島で他のプレイヤーのデスチェストを開けたり壊したりできる人</gray>"
+      hint: "<red>このデスチェストは開けられません。</red>"
 deathchest:
   hologram: |-
     <gold><bold>デスチェスト</bold></gold>
@@ -29,8 +35,8 @@ deathchest:
       no-block-to-visit: "<red>このデスチェストはワールドに存在しません。回収してください。</red>"
       teleported: "<green>デスチェストにテレポートしました。</green>"
     admin:
-      description: "デスチェストを一覧表示および purge します"
-      parameters: "[player|purge]"
+      description: "デスチェストを一覧表示、purge、復元します"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>デスチェスト [number] 個が保存されています。</green>"
       none: "<gray>[name] はデスチェストを持っていません。</gray>"
       header: "<green>[name] はデスチェスト [number] 個を持っています:</green>"
@@ -38,3 +44,8 @@ deathchest:
       purged: "<green>期限切れのデスチェスト [number] 個を削除しました。</green>"
       debug-on: "<green>DeathChest のデバッグが ON になりました。すべての死亡がサーバーコンソールに報告されます。</green>"
       debug-off: "<gray>DeathChest のデバッグが OFF になりました。</gray>"
+      unknown-number: "<red>[name] にはデスチェスト番号 [number] がありません。</red>"
+      given: "<green>[name] にデスチェストのアイテム [number] スタックを返しました。</green>"
+      restored: "<green>管理者があなたのデスチェストを復元しました。アイテムを [number] スタック受け取りました。</green>"
+      no-block: "<red>そのデスチェストはワールドにブロックがありません。</red>"
+      teleported: "<green>[name] のデスチェストにテレポートしました。</green>"

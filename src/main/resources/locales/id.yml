@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Peti kematian"
+      description: "<gray>Siapa yang boleh membuka dan menghancurkan peti kematian pemain lain di pulau</gray>"
+      hint: "<red>Kamu tidak dapat membuka peti kematian ini.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Peti Kematian</bold></gold>
@@ -29,8 +35,8 @@ deathchest:
       no-block-to-visit: "<red>Peti kematian ini tidak memiliki blok di dunia. Ambil saja.</red>"
       teleported: "<green>Teleportasi ke peti kematian Anda.</green>"
     admin:
-      description: "lihat dan bersihkan peti-peti kematian"
-      parameters: "[player|purge]"
+      description: "lihat, bersihkan, dan pulihkan peti-peti kematian"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Ada [number] peti kematian yang disimpan.</green>"
       none: "<gray>[name] tidak memiliki peti kematian.</gray>"
       header: "<green>[name] memiliki [number] peti kematian:</green>"
@@ -38,3 +44,8 @@ deathchest:
       purged: "<green>Peti kematian yang kadaluarsa dihapus [number] buah.</green>"
       debug-on: "<green>Debug DeathChest sekarang AKTIF. Setiap kematian akan dilaporkan di konsol server.</green>"
       debug-off: "<gray>Debug DeathChest sekarang nonaktif.</gray>"
+      unknown-number: "<red>[name] tidak memiliki peti kematian nomor [number].</red>"
+      given: "<green>Mengembalikan [number] tumpukan item dari peti kematian [name] kepadanya.</green>"
+      restored: "<green>Seorang admin memulihkan peti kematianmu. Kamu menerima [number] tumpukan item.</green>"
+      no-block: "<red>Peti kematian itu tidak memiliki blok di dunia.</red>"
+      teleported: "<green>Diteleportasi ke peti kematian [name].</green>"

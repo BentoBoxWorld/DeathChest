@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Skrzynie śmierci"
+      description: "<gray>Kto może otwierać i niszczyć skrzynie śmierci innych graczy na wyspie</gray>"
+      hint: "<red>Nie możesz otworzyć tej skrzyni śmierci.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Skrzynia śmierci</bold></gold>
@@ -29,8 +35,8 @@ deathchest:
       no-block-to-visit: "<red>Ta skrzynia śmierci nie ma bloku na świecie. Zamiast tego ją odbierz.</red>"
       teleported: "<green>Teleportowano do Twojej skrzyni śmierci.</green>"
     admin:
-      description: "lista i usuwanie skrzyń śmierci"
-      parameters: "[player|purge]"
+      description: "lista, usuwanie i przywracanie skrzyń śmierci"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Jest [number] skrzynie śmierci przechowywana(nych).</green>"
       none: "<gray>Gracz [name] nie ma żadnych skrzyń śmierci.</gray>"
       header: "<green>Gracz [name] ma [number] skrzynie śmierci:</green>"
@@ -38,3 +44,8 @@ deathchest:
       purged: "<green>Usunięto [number] skrzynie śmierci.</green>"
       debug-on: "<green>Debugowanie DeathChest jest teraz WŁĄCZONE. Każda śmierć będzie zgłaszana w konsoli serwera.</green>"
       debug-off: "<gray>Debugowanie DeathChest jest teraz wyłączone.</gray>"
+      unknown-number: "<red>Gracz [name] nie ma skrzyni śmierci numer [number].</red>"
+      given: "<green>Zwrócono graczowi [name] [number] stos(ów) przedmiotów z jego skrzyni śmierci.</green>"
+      restored: "<green>Administrator przywrócił twoją skrzynię śmierci. Otrzymano [number] stos(ów) przedmiotów.</green>"
+      no-block: "<red>Ta skrzynia śmierci nie ma bloku w świecie.</red>"
+      teleported: "<green>Przeteleportowano do skrzyni śmierci gracza [name].</green>"

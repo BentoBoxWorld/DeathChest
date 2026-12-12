@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "死亡箱"
+      description: "<gray>谁可以打开和破坏岛上其他玩家的死亡箱</gray>"
+      hint: "<red>你不能打开这个死亡箱。</red>"
 deathchest:
   hologram: |-
     <gold><bold>死亡箱</bold></gold>
@@ -29,8 +35,8 @@ deathchest:
       no-block-to-visit: "<red>这个死亡箱在世界中不存在。请收取它。</red>"
       teleported: "<green>已传送至您的死亡箱。</green>"
     admin:
-      description: "列出并 purge 死亡箱"
-      parameters: "[player|purge]"
+      description: "列出、purge 和恢复死亡箱"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>已保存 [number] 个死亡箱。</green>"
       none: "<gray>[name] 没有死亡箱。</gray>"
       header: "<green>[name] 有 [number] 个死亡箱：</green>"
@@ -38,3 +44,8 @@ deathchest:
       purged: "<green>已清除 [number] 个过期的死亡箱。</green>"
       debug-on: "<green>DeathChest 调试已开启。每次死亡都会在服务器控制台中报告。</green>"
       debug-off: "<gray>DeathChest 调试已关闭。</gray>"
+      unknown-number: "<red>[name] 没有编号为 [number] 的死亡箱。</red>"
+      given: "<green>已将 [name] 死亡箱中的 [number] 组物品还给他。</green>"
+      restored: "<green>管理员恢复了你的死亡箱。你收到了 [number] 组物品。</green>"
+      no-block: "<red>该死亡箱在世界中没有方块。</red>"
+      teleported: "<green>已传送到 [name] 的死亡箱。</green>"

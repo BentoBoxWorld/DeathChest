@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Coffres de mort"
+      description: "<gray>Qui peut ouvrir et casser les coffres de mort des autres joueurs sur l'île</gray>"
+      hint: "<red>Vous ne pouvez pas ouvrir ce coffre de mort.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Coffre de mort</bold></gold>
@@ -29,8 +35,8 @@ deathchest:
       no-block-to-visit: "<red>Ce coffre de mort n'a pas de bloc dans le monde. Récupérez plutôt son contenu avec claim.</red>"
       teleported: "<green>Vous avez été téléporté à votre coffre de mort.</green>"
     admin:
-      description: "liste et purge les coffres de mort"
-      parameters: "[player|purge|debug]"
+      description: "liste, purge et restaure les coffres de mort"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Il y a [number] coffre(s) de mort stocké(s).</green>"
       none: "<gray>[name] n'a aucun coffre de mort.</gray>"
       header: "<green>[name] a [number] coffre(s) de mort :</green>"
@@ -38,3 +44,8 @@ deathchest:
       purged: "<green>[number] coffre(s) de mort expiré(s).</green>"
       debug-on: "<green>Le débogage de DeathChest est maintenant ACTIVÉ. Chaque mort sera signalée dans la console du serveur.</green>"
       debug-off: "<gray>Le débogage de DeathChest est maintenant désactivé.</gray>"
+      unknown-number: "<red>[name] n'a pas de coffre de mort numéro [number].</red>"
+      given: "<green>[number] pile(s) d'objets du coffre de mort de [name] lui ont été rendues.</green>"
+      restored: "<green>Un administrateur a restauré votre coffre de mort. Vous avez reçu [number] pile(s) d'objets.</green>"
+      no-block: "<red>Ce coffre de mort n'a pas de bloc dans le monde.</red>"
+      teleported: "<green>Vous avez été téléporté au coffre de mort de [name].</green>"
