@@ -5,6 +5,9 @@ protection:
       description: "<gray>Qui peut ouvrir et casser les coffres de mort des autres joueurs sur l'île</gray>"
       hint: "<red>Tu ne peux pas ouvrir ce coffre de mort.</red>"
 deathchest:
+  # Texte flottant affiché au-dessus d'un coffre de mort. Format MiniMessage, plusieurs lignes possibles,
+  # et [player] est remplacé par le nom du joueur mort. Laisse-le vide pour désactiver
+  # les hologrammes.
   hologram: |-
     <gold><bold>Coffre de mort</bold></gold>
     <yellow>[player]</yellow>
@@ -31,11 +34,11 @@ deathchest:
       minutes-left: "[number] min restantes"
       unknown-number: "<red>Il n'y a pas de coffre de mort numéro [number].</red>"
       claimed: "<green>Tu as reçu [number] pile(s) d'objets.</green>"
-      nothing-to-claim: "<gray>Rien n'est gardé de côté pour ce coffre : allez l'ouvrir.</gray>"
+      nothing-to-claim: "<gray>Rien n'est gardé de côté pour ce coffre : va l'ouvrir.</gray>"
       no-block-to-visit: "<red>Ce coffre de mort n'a pas de bloc dans le monde. Récupère plutôt son contenu avec claim.</red>"
       teleported: "<green>Tu as été téléporté à ton coffre de mort.</green>"
     admin:
-      description: "liste et purge les coffres de mort"
+      description: "affiche, purge et restaure les coffres de mort"
       parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Il y a [number] coffre(s) de mort stocké(s).</green>"
       none: "<gray>[name] n'a aucun coffre de mort.</gray>"
@@ -45,7 +48,7 @@ deathchest:
       debug-on: "<green>Le débogage de DeathChest est maintenant ACTIVÉ. Chaque mort sera signalée dans la console du serveur.</green>"
       debug-off: "<gray>Le débogage de DeathChest est maintenant désactivé.</gray>"
       unknown-number: "<red>[name] n'a pas de coffre de mort numéro [number].</red>"
-      given: "<green>J'ai donné à [name] [number] pile(s) d'objets de son coffre de mort.</green>"
+      given: "<green>Tu as rendu à [name] [number] pile(s) d'objets de son coffre de mort.</green>"
       restored: "<green>Un admin a restauré ton coffre de mort. Tu as reçu [number] pile(s) d'objets.</green>"
       no-block: "<red>Ce coffre de mort n'a pas de bloc dans le monde.</red>"
-      teleported: "<green>Téléporté au coffre de mort de [name].</green>"
+      teleported: "<green>Tu as été téléporté au coffre de mort de [name].</green>"
