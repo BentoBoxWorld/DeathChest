@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "glabāts jums"
       never-expires: "nekad neizbirst"
       minutes-left: "[number] min paliek"
+      not-on-your-island: "<red>Šī nāves lāde ir cita spēlētāja salā, tāpēc tu nevari uz to teleportēties.</red>"
       unknown-number: "<red>Nav nāves lādes numurs [number].</red>"
       claimed: "<green>Jūs saņēmāt [number] vielu kaudzi/kaudzes.</green>"
       nothing-to-claim: "<gray>Šai lādei nav turējamo prieču - atvēra to pats.</gray>"

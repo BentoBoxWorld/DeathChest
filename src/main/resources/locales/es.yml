@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "guardado para ti"
       never-expires: "no expira"
       minutes-left: "[number] min restantes"
+      not-on-your-island: "<red>Ese cofre mortuorio está en la isla de otro jugador, así que no puedes teletransportarte a él.</red>"
       unknown-number: "<red>No hay un cofre mortuorio número [number].</red>"
       claimed: "<green>Recibiste [number] pila(s) de objeto(s).</green>"
       nothing-to-claim: "<gray>Nada está siendo guardado para ese cofre - ve y ábrelo.</gray>"

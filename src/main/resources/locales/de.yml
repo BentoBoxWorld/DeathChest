@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "für dich aufbewahrt"
       never-expires: "läuft nie ab"
       minutes-left: "[number] Min verbleibend"
+      not-on-your-island: "<red>Diese Todestruhe ist auf der Insel eines anderen Spielers, daher kannst du dich nicht dorthin teleportieren.</red>"
       unknown-number: "<red>Es gibt keine Todestruhe Nummer [number].</red>"
       claimed: "<green>Du hast [number] Gegenstapel erhalten.</green>"
       nothing-to-claim: "<gray>Es gibt nichts zum Abholen für diese Truhe - öffne sie selbst.</gray>"

@@ -12,7 +12,9 @@ import org.bukkit.block.BlockFace;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.Nullable;
 
+import world.bentobox.bentobox.api.flags.Flag;
 import world.bentobox.bentobox.database.objects.Island;
+import world.bentobox.bentobox.lists.Flags;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.deathchest.DeathChest;
 
@@ -58,6 +60,21 @@ public class ChestPlacer {
      * @return the placement, or empty if nowhere suitable could be found
      */
     public Optional<Placement> findSpot(@NonNull UUID playerUUID, @NonNull Location deathLocation) {
+        return findSpot(playerUUID, deathLocation, false);
+    }
+
+    /**
+     * Find a spot for a player's death chest.
+     *
+     * @param playerUUID    player who died
+     * @param deathLocation where they died
+     * @param lootableKill  true if another player killed them and killers may loot. The chest
+     *                      then stays at the kill site on any island that has PvP on there,
+     *                      not only on the victim's own island, so the killer can reach it.
+     * @return the placement, or empty if nowhere suitable could be found
+     */
+    public Optional<Placement> findSpot(@NonNull UUID playerUUID, @NonNull Location deathLocation,
+            boolean lootableKill) {
         int radius = addon.getSettings().getSearchRadius();
         int depth = addon.getSettings().getSearchDepth();
 
@@ -66,7 +83,9 @@ public class ChestPlacer {
         // island's grid square is mostly open sea, which is not somewhere to leave a chest.
         if (addon.getSettings().isPlaceAtDeathLocation()) {
             Island deathIsland = addon.getIslands().getProtectedIslandAt(deathLocation).orElse(null);
-            if (deathIsland != null && deathIsland.getMemberSet().contains(playerUUID)) {
+            boolean member = deathIsland != null && deathIsland.getMemberSet().contains(playerUUID);
+            boolean pvpSite = deathIsland != null && lootableKill && isPvpOn(deathIsland, deathLocation.getWorld());
+            if (member || pvpSite) {
                 // Solid ground within reach is required here. A player who fell into the void, or
                 // drowned at sea, is inside their island's column with nothing usable under them,
                 // and failing this check is exactly what sends the chest to the island instead.
@@ -78,7 +97,8 @@ public class ChestPlacer {
                         + " down of the death point. Falling back to the player's island.");
             } else {
                 addon.debug("  Death point is " + (deathIsland == null ? "not in any island's protected area"
-                        : "on an island the player is not a member of") + ". Falling back to their own island.");
+                        : "on an island the player is not a member of, and not a PvP kill there")
+                        + ". Falling back to their own island.");
             }
         }
 
@@ -285,5 +305,21 @@ public class ChestPlacer {
             return false;
         }
         return location.getBlock().getRelative(BlockFace.DOWN).isSolid();
+    }
+
+    /**
+     * @param island island to check
+     * @param world  world the death was in, which picks the overworld, nether or end PvP flag
+     * @return true if the island has PvP turned on in that world
+     */
+    private static boolean isPvpOn(@NonNull Island island, @Nullable World world) {
+        World.Environment env = world == null ? null : world.getEnvironment();
+        Flag pvp = Flags.PVP_OVERWORLD;
+        if (env == World.Environment.NETHER) {
+            pvp = Flags.PVP_NETHER;
+        } else if (env == World.Environment.THE_END) {
+            pvp = Flags.PVP_END;
+        }
+        return island.isAllowed(pvp);
     }
 }

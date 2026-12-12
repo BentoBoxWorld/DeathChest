@@ -151,6 +151,15 @@ public class DeathChestCommand extends CompositeCommand {
             user.sendMessage("deathchest.commands.player.no-block-to-visit");
             return false;
         }
+        // A chest left at a PvP kill site can be on someone else's island. Teleporting there
+        // would get round that island's bans and lock, so only chests on the player's own
+        // islands can be visited this way.
+        boolean onOwnIsland = addon.getIslands().getIslandAt(loc)
+                .map(island -> island.getMemberSet().contains(user.getUniqueId())).orElse(false);
+        if (!onOwnIsland) {
+            user.sendMessage("deathchest.commands.player.not-on-your-island");
+            return false;
+        }
         Util.teleportAsync(user.getPlayer(), loc.clone().add(0.5, 1, 0.5))
                 .thenRun(() -> user.sendMessage("deathchest.commands.player.teleported"));
         return true;

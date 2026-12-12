@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "一時保管中"
       never-expires: "無期限"
       minutes-left: "[number] 分残り"
+      not-on-your-island: "<red>そのデスチェストは他のプレイヤーの島にあるため、テレポートできません。</red>"
       unknown-number: "<red>デスチェスト [number] は存在しません。</red>"
       claimed: "<green>アイテムスタック [number] 個を受け取りました。</green>"
       nothing-to-claim: "<gray>このチェストに一時保管されているアイテムはありません。チェストを開いてください。</gray>"

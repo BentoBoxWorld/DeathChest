@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "disimpan untuk Anda"
       never-expires: "tidak pernah kadaluarsa"
       minutes-left: "[number] mnt tersisa"
+      not-on-your-island: "<red>Peti kematian itu ada di pulau pemain lain, jadi kamu tidak bisa teleportasi ke sana.</red>"
       unknown-number: "<red>Tidak ada peti kematian nomor [number].</red>"
       claimed: "<green>Anda menerima [number] tumpukan item.</green>"
       nothing-to-claim: "<gray>Tidak ada yang disimpan untuk peti ini - buka saja.</gray>"

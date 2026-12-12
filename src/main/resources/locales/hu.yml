@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "tárolásra kerültek"
       never-expires: "soha nem jár le"
       minutes-left: "[number] perc marad"
+      not-on-your-island: "<red>Ez a halálláda egy másik játékos szigetén van, ezért nem teleportálhatsz hozzá.</red>"
       unknown-number: "<red>Nincs [number] számú halálláda.</red>"
       claimed: "<green>Kapott [number] tárgycsomag(ot).</green>"
       nothing-to-claim: "<gray>Nincs mit visszavenni ebből a ládából - nyisd ki magad.</gray>"

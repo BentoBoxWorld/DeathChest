@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "зберігаються для вас"
       never-expires: "не зникає"
       minutes-left: "[number] хв залишилось"
+      not-on-your-island: "<red>Цей сундук смерті на острові іншого гравця, тому ви не можете до нього телепортуватися.</red>"
       unknown-number: "<red>Немає сундука смерті номер [number].</red>"
       claimed: "<green>Ви отримали [number] стак(и) предметів.</green>"
       nothing-to-claim: "<gray>Для цього сундука немає збережених предметів - відкрийте його самостійно.</gray>"

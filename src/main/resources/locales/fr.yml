@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "gardé pour vous"
       never-expires: "n'expire pas"
       minutes-left: "[number] min restantes"
+      not-on-your-island: "<red>Ce coffre de mort est sur l'île d'un autre joueur, tu ne peux donc pas t'y téléporter.</red>"
       unknown-number: "<red>Il n'y a pas de coffre de mort numéro [number].</red>"
       claimed: "<green>Vous avez reçu [number] pile(s) d'objets.</green>"
       nothing-to-claim: "<gray>Rien n'est gardé de côté pour ce coffre : allez l'ouvrir.</gray>"

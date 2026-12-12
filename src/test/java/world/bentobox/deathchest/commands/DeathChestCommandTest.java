@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -12,13 +13,17 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+
+import com.google.common.collect.ImmutableSet;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.user.User;
@@ -165,6 +170,34 @@ class DeathChestCommandTest extends CommonTestSetup {
         assertFalse(command.execute(user, "deathchest", List.of("tp", "1")));
 
         verify(user).sendMessage("general.errors.no-permission");
+    }
+
+    @Test
+    void testTeleportToAChestOnAnotherPlayersIslandIsRefused() {
+        // Left at a PvP kill site: teleporting there would get round that island's bans and lock
+        when(addon.getIslands()).thenReturn(im);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.of(island));
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(UUID.randomUUID()));
+        when(manager.getChests(uuid)).thenReturn(List.of(physical));
+
+        assertFalse(command.execute(user, "deathchest", List.of("tp", "1")));
+
+        verify(user).sendMessage("deathchest.commands.player.not-on-your-island");
+        mockedUtil.verify(() -> Util.teleportAsync(any(), any()), never());
+    }
+
+    @Test
+    void testTeleportToAChestOnTheirOwnIsland() {
+        when(addon.getIslands()).thenReturn(im);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.of(island));
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(uuid));
+        when(manager.getChests(uuid)).thenReturn(List.of(physical));
+        mockedUtil.when(() -> Util.teleportAsync(any(), any()))
+                .thenReturn(CompletableFuture.completedFuture(true));
+
+        assertTrue(command.execute(user, "deathchest", List.of("tp", "1")));
+
+        mockedUtil.verify(() -> Util.teleportAsync(eq(mockPlayer), any()));
     }
 
     @Test

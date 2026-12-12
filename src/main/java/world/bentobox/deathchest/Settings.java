@@ -118,6 +118,9 @@ public class Settings implements ConfigObject {
     @ConfigComment("Let a player who kills another player open and break the victim's death chest,")
     @ConfigComment("so PvP kills can be looted. The victim keeps access too. Off by default,")
     @ConfigComment("because most game modes are co-operative.")
+    @ConfigComment("When on, a player killed on an island that has PvP turned on gets their chest at the")
+    @ConfigComment("kill site, so the killer can reach it, even if it is not the victim's island. The")
+    @ConfigComment("island's own protection, such as who may open containers, still applies.")
     @ConfigEntry(path = "pvp.killer-can-loot")
     private boolean killerCanLoot = false;
 

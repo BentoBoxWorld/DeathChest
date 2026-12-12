@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "được lưu giữ cho bạn"
       never-expires: "không bao giờ hết hạn"
       minutes-left: "[number] phút còn lại"
+      not-on-your-island: "<red>Rương chết đó nằm trên đảo của người chơi khác, nên bạn không thể dịch chuyển đến đó.</red>"
       unknown-number: "<red>Không có rương chết số [number].</red>"
       claimed: "<green>Bạn nhận được [number] chồng vật phẩm.</green>"
       nothing-to-claim: "<gray>Không có gì được lưu giữ cho rương này - hãy mở nó.</gray>"

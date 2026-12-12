@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "conservato per te"
       never-expires: "non scade"
       minutes-left: "[number] min rimanenti"
+      not-on-your-island: "<red>Quella cassa di morte è sull'isola di un altro giocatore, quindi non puoi teletrasportarti lì.</red>"
       unknown-number: "<red>Non c'è una cassa di morte numero [number].</red>"
       claimed: "<green>Hai ricevuto [number] pila(e) di oggetti.</green>"
       nothing-to-claim: "<gray>Niente è conservato per questa cassa - vai ad aprirla.</gray>"

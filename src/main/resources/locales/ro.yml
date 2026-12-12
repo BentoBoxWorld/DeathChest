@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "păstrate pentru tine"
       never-expires: "nu expiră niciodată"
       minutes-left: "[number] min rămaș"
+      not-on-your-island: "<red>Această ladă de moarte este pe insula altui jucător, așa că nu te poți teleporta la ea.</red>"
       unknown-number: "<red>Nu există o ladă de moarte numărul [number].</red>"
       claimed: "<green>Ai primit [number] stivă(e) de obiecte.</green>"
       nothing-to-claim: "<gray>Nu este nimic de colectat din această ladă - deschide-o singur.</gray>"
