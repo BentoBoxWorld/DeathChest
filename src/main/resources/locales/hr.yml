@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "čuvan za tebe"
       never-expires: "nikada ne istječe"
       minutes-left: "[number] min preostalo"
+      not-on-your-island: "<red>Ova škrinja smrti je na otoku drugog igrača, pa se ne možeš teleportirati do nje.</red>"
       unknown-number: "<red>Nema škrinje broj [number].</red>"
       claimed: "<green>Dobio si [number] hrpu(e) predmeta.</green>"
       nothing-to-claim: "<gray>Nema ničega za povratak za ovu škrinju - idi i otvori je.</gray>"

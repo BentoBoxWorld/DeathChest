@@ -181,6 +181,82 @@ class ChestListenerTest extends CommonTestSetup {
     }
 
     @Test
+    void testKillerMayLootWhenEnabled() {
+        settings.setKillerCanLoot(true);
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(uuid);
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertTrue(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testKillerIsBlockedWhenDisabled() {
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(uuid);
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertFalse(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testOtherPlayerIsBlockedEvenWhenKillerMayLoot() {
+        settings.setKillerCanLoot(true);
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(UUID.randomUUID());
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertFalse(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testOwnerMayOpenTheirChestEvenWhenIslandProtectionBlocksIt() {
+        // The chest is at a PvP kill site on someone else's island, which stops visitors
+        // opening containers
+        PlayerInteractEvent e = interact();
+        e.setCancelled(true);
+
+        listener.onInteract(e);
+
+        assertFalse(e.isCancelled(), "A player must always be able to open their own death chest");
+        verify(manager).giveExperience(mockPlayer, chest);
+    }
+
+    @Test
+    void testTeamMateIsStillSubjectToIslandProtection() {
+        UUID owner = UUID.randomUUID();
+        chest.setOwnerUUID(owner);
+        chest.setChestLoc(chestLocation);
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(owner, uuid));
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(true);
+        PlayerInteractEvent e = interact();
+        e.setCancelled(true);
+
+        listener.onInteract(e);
+
+        assertTrue(e.isCancelled());
+        verify(manager, never()).giveExperience(any(), any());
+    }
+
+    @Test
+    void testKillerIsStillSubjectToIslandProtection() {
+        settings.setKillerCanLoot(true);
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(uuid);
+        chest.setChestLoc(chestLocation);
+        PlayerInteractEvent e = interact();
+        e.setCancelled(true);
+
+        listener.onInteract(e);
+
+        assertTrue(e.isCancelled());
+        verify(manager, never()).giveExperience(any(), any());
+    }
+
+    @Test
     void testLeftClickIsIgnored() {
         PlayerInteractEvent e = new PlayerInteractEvent(mockPlayer, Action.LEFT_CLICK_BLOCK, null, chestBlock,
                 BlockFace.UP);

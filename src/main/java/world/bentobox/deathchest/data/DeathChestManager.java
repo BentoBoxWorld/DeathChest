@@ -147,6 +147,10 @@ public class DeathChestManager {
         chest.setOwnerName(player.getName());
         chest.setDeathLoc(player.getLocation());
         chest.setDeathTime(System.currentTimeMillis());
+        Player killer = player.getKiller();
+        if (killer != null && !killer.equals(player)) {
+            chest.setKillerUUID(killer.getUniqueId());
+        }
         chest.setExperience(xp);
         int expiryMinutes = permissionValue(player, "deathchest.expiry", settings.getExpiryMinutes());
         if (expiryMinutes > 0) {
@@ -154,7 +158,9 @@ public class DeathChestManager {
         }
 
         List<ItemStack> remaining = new ArrayList<>(drops);
-        placer.findSpot(player.getUniqueId(), player.getLocation()).ifPresent(placement -> {
+        // A kill that the killer may loot keeps the chest at the kill site where that island has PvP on
+        boolean lootableKill = settings.isKillerCanLoot() && chest.getKillerUUID() != null;
+        placer.findSpot(player.getUniqueId(), player.getLocation(), lootableKill).ifPresent(placement -> {
             chest.setIslandId(placement.island().getUniqueId());
             if (placeBlock(placement.location(), remaining)) {
                 chest.setChestLoc(placement.location());

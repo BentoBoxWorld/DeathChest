@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "sizin için bekletiliyor"
       never-expires: "asla süresi dolmaz"
       minutes-left: "[number] dk kaldı"
+      not-on-your-island: "<red>Bu ölüm sandığı başka bir oyuncunun adasında, bu yüzden ona ışınlanamazsın.</red>"
       unknown-number: "<red>Ölüm sandığı numarası [number] yok.</red>"
       claimed: "<green>[number] eşya yığını aldınız.</green>"
       nothing-to-claim: "<gray>Bu sandık için bekletilen hiçbir şey yok - açıp alın.</gray>"

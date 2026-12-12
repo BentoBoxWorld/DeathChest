@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "由插件保管"
       never-expires: "永不过期"
       minutes-left: "[number] 分钟后过期"
+      not-on-your-island: "<red>那个死亡箱在其他玩家的岛屿上，所以你无法传送过去。</red>"
       unknown-number: "<red>不存在死亡箱编号 [number]。</red>"
       claimed: "<green>您获得了 [number] 组物品。</green>"
       nothing-to-claim: "<gray>此箱子没有被保管的物品 - 请去打开它。</gray>"

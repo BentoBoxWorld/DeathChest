@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "przechowywane dla ciebie"
       never-expires: "nigdy nie wygasa"
       minutes-left: "[number] min pozostało"
+      not-on-your-island: "<red>Ta skrzynia śmierci jest na wyspie innego gracza, więc nie możesz się do niej przeteleportować.</red>"
       unknown-number: "<red>Nie ma skrzyni śmierci numer [number].</red>"
       claimed: "<green>Otrzymałeś [number] stos(y) przedmiotów.</green>"
       nothing-to-claim: "<gray>Nie ma nic do odzyskania dla tej skrzyni śmierci - idź i otwórz ją.</gray>"

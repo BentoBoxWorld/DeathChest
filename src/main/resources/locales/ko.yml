@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "임시 보관 중"
       never-expires: "영구 보관"
       minutes-left: "[number]분 남음"
+      not-on-your-island: "<red>그 죽음의 상자는 다른 플레이어의 섬에 있어서 텔레포트할 수 없습니다.</red>"
       unknown-number: "<red>죽음의 상자 번호 [number]이 없습니다.</red>"
       claimed: "<green>[number]개의 아이템 스택을 받았습니다.</green>"
       nothing-to-claim: "<gray>이 상자에 임시 보관된 아이템이 없습니다. 직접 열어서 가져가세요.</gray>"

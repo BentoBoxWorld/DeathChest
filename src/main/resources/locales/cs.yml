@@ -23,6 +23,7 @@ deathchest:
       held-by-addon: "uschovány pro vás"
       never-expires: "neexpiruje"
       minutes-left: "[number] min zbývá"
+      not-on-your-island: "<red>Tato truhla smrti je na ostrově jiného hráče, takže se k ní nemůžete teleportovat.</red>"
       unknown-number: "<red>Neexistuje žádná truhla smrti číslo [number].</red>"
       claimed: "<green>Obdrželi jste [number] stack(y) věcí.</green>"
       nothing-to-claim: "<gray>Pro tuto truhlu není nic k obnovení - jděte si ji otevřít.</gray>"

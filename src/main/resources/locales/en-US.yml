@@ -32,6 +32,7 @@ deathchest:
       held-by-addon: "held for you"
       never-expires: "does not expire"
       minutes-left: "[number] min left"
+      not-on-your-island: "<red>That death chest is on another player's island, so you cannot teleport to it.</red>"
       unknown-number: "<red>There is no death chest number [number].</red>"
       claimed: "<green>You received [number] item stack(s).</green>"
       nothing-to-claim: "<gray>Nothing is being held for that chest - go and open it.</gray>"

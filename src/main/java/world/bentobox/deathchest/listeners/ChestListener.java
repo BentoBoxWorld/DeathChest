@@ -13,6 +13,7 @@ import org.bukkit.block.DoubleChest;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Chest;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -55,10 +56,16 @@ public class ChestListener implements Listener {
 
     /**
      * Stop the wrong player opening a death chest, and hand over its experience to the right one.
+     * <p>
+     * This runs late, and also sees clicks that are already cancelled, so that a player can
+     * always open their own death chest. A chest left at a PvP kill site can be on someone
+     * else's island, where island protection stops visitors opening containers. That is undone
+     * for the chest's owner only. Anyone else this addon lets in, such as a team mate or the
+     * killer, is still subject to the island's protection.
      *
      * @param e interact event
      */
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) {
             return;
@@ -68,14 +75,24 @@ public class ChestListener implements Listener {
             return;
         }
         DeathChestRecord chest = found.get();
-        if (!canAccess(e.getPlayer(), chest)) {
-            e.setCancelled(true);
-            User.getInstance(e.getPlayer()).sendMessage("deathchest.errors.not-your-chest", TextVariables.NAME,
-                    String.valueOf(chest.getOwnerName()));
+        boolean blocked = e.useInteractedBlock() == Event.Result.DENY;
+        if (e.getPlayer().getUniqueId().equals(chest.getOwnerUUID())) {
+            if (blocked) {
+                e.setUseInteractedBlock(Event.Result.ALLOW);
+            }
+        } else if (!canAccess(e.getPlayer(), chest)) {
+            if (!blocked) {
+                e.setCancelled(true);
+                User.getInstance(e.getPlayer()).sendMessage("deathchest.errors.not-your-chest", TextVariables.NAME,
+                        String.valueOf(chest.getOwnerName()));
+            }
+            return;
+        } else if (blocked) {
             return;
         }
         manager().giveExperience(e.getPlayer(), chest);
     }
+
 
     /**
      * When a death chest is closed, top it up from anything the addon is still holding, and
@@ -221,6 +238,9 @@ public class ChestListener implements Listener {
     boolean canAccess(Player player, DeathChestRecord chest) {
         UUID owner = chest.getOwnerUUID();
         if (owner == null || owner.equals(player.getUniqueId())) {
+            return true;
+        }
+        if (addon.getSettings().isKillerCanLoot() && player.getUniqueId().equals(chest.getKillerUUID())) {
             return true;
         }
         // Anyone else needs the island's DEATH_CHEST_ACCESS rank where the chest sits, and the
