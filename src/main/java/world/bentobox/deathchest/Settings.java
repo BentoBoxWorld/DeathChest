@@ -72,6 +72,7 @@ public class Settings implements ConfigObject {
 
     @ConfigComment("")
     @ConfigComment("How many minutes a death chest lasts before it expires. 0 means never.")
+    @ConfigComment("The [gamemode].deathchest.expiry.<number> permission overrides this per player.")
     @ConfigEntry(path = "chest.expiry-minutes")
     private int expiryMinutes = 60;
 
@@ -90,6 +91,7 @@ public class Settings implements ConfigObject {
     @ConfigComment("")
     @ConfigComment("Maximum number of death chests a player may have at once.")
     @ConfigComment("When exceeded, the oldest chest is expired early. 0 means unlimited.")
+    @ConfigComment("The [gamemode].deathchest.maxchests.<number> permission overrides this per player.")
     @ConfigEntry(path = "chest.max-per-player")
     private int maxChestsPerPlayer = 3;
 

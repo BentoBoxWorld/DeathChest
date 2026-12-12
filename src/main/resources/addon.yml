@@ -17,6 +17,12 @@ permissions:
   '[gamemode].deathchest.teleport':
     description: Allow use of '/[label] deathchest tp <number>' to teleport to a death chest
     default: true
+  '[gamemode].deathchest.maxchests':
+    description: Add a number, e.g. '.5', to set how many death chests a player may have at once
+    default: false
+  '[gamemode].deathchest.expiry':
+    description: Add a number, e.g. '.120', to set how many minutes a player's death chests last
+    default: false
   '[gamemode].admin.deathchest':
     description: Allow use of '/[label] deathchest' admin command
     default: op

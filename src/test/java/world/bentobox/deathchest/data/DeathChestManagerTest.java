@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -34,6 +35,7 @@ import org.bukkit.block.Container;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -280,6 +282,30 @@ class DeathChestManagerTest extends CommonTestSetup {
         List<DeathChestRecord> chests = manager.getChests(uuid);
         assertEquals(2, chests.size());
         assertFalse(chests.stream().anyMatch(r -> r.getUniqueId().equals(first.getUniqueId())));
+    }
+
+    private void givePermission(String permission) {
+        when(iwm.getPermissionPrefix(any())).thenReturn("bskyblock.");
+        when(mockPlayer.getEffectivePermissions())
+                .thenReturn(Set.of(new PermissionAttachmentInfo(mockPlayer, permission, null, true)));
+    }
+
+    @Test
+    void testMaxChestsPermissionOverridesConfig() {
+        settings.setMaxChestsPerPlayer(1);
+        givePermission("bskyblock.deathchest.maxchests.3");
+        for (int i = 0; i < 3; i++) {
+            manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        }
+        assertEquals(3, manager.getChests(uuid).size());
+    }
+
+    @Test
+    void testExpiryPermissionOverridesConfig() {
+        settings.setExpiryMinutes(60);
+        givePermission("bskyblock.deathchest.expiry.120");
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        assertEquals(chest.getDeathTime() + 120 * 60_000L, chest.getExpiryTime());
     }
 
     @Test
