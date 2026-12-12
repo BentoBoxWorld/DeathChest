@@ -213,12 +213,12 @@ public class DeathChestManager {
             block.setType(Material.AIR, false);
             return false;
         }
-        // getInventory() on a placed block state is the live tile entity inventory, so adding to
+        // The inventory of a placed block state is the live tile entity inventory, so adding to
         // it takes effect immediately. Do NOT call container.update() afterwards: update() writes
         // the snapshot captured by getState() back over the block, and that snapshot was taken
         // when the chest was empty, so it wipes everything just added.
         List<ItemStack> leftovers = new ArrayList<>(
-                container.getInventory().addItem(items.toArray(new ItemStack[0])).values());
+                blockInventory(container).addItem(items.toArray(new ItemStack[0])).values());
         items.clear();
         items.addAll(leftovers);
         return true;
@@ -261,10 +261,10 @@ public class DeathChestManager {
         List<ItemStack> stored = readItems(chest);
         if (!stored.isEmpty()) {
             // Live inventory - see the note in placeBlock about not calling update() here.
-            stored = new ArrayList<>(container.getInventory().addItem(stored.toArray(new ItemStack[0])).values());
+            stored = new ArrayList<>(blockInventory(container).addItem(stored.toArray(new ItemStack[0])).values());
             chest.setItems(ItemSerializer.toBase64(stored));
         }
-        if (stored.isEmpty() && isInventoryEmpty(container.getInventory()) && chest.getExperience() == 0) {
+        if (stored.isEmpty() && isInventoryEmpty(blockInventory(container)) && chest.getExperience() == 0) {
             delete(chest);
             block.setType(Material.AIR, false);
             return;
@@ -287,6 +287,19 @@ public class DeathChestManager {
                     + e.getMessage());
             return new ArrayList<>();
         }
+    }
+
+    /**
+     * The inventory of this block alone. For a chest that has been joined to another into a
+     * double chest, {@code getInventory()} is the whole double chest, and the death chest must
+     * not hand out, refill into, drop or clear the other half.
+     *
+     * @param container container block state
+     * @return the live inventory of just this block
+     */
+    static Inventory blockInventory(@NonNull Container container) {
+        return container instanceof org.bukkit.block.Chest chest ? chest.getBlockInventory()
+                : container.getInventory();
     }
 
     /**
@@ -353,12 +366,12 @@ public class DeathChestManager {
         List<ItemStack> items = new ArrayList<>(readItems(chest));
         Block block = getBlock(chest);
         if (block != null && block.getState() instanceof Container container) {
-            for (ItemStack item : container.getInventory().getContents()) {
+            for (ItemStack item : blockInventory(container).getContents()) {
                 if (item != null && !item.getType().isAir()) {
                     items.add(item);
                 }
             }
-            container.getInventory().clear();
+            blockInventory(container).clear();
             block.setType(Material.AIR, false);
         }
         chest.setItems(ItemSerializer.toBase64(items));
@@ -414,7 +427,7 @@ public class DeathChestManager {
         if (block != null && block.getState() instanceof Container container) {
             if (drop) {
                 Location dropAt = block.getLocation().add(0.5, 0.5, 0.5);
-                for (ItemStack item : container.getInventory().getContents()) {
+                for (ItemStack item : blockInventory(container).getContents()) {
                     if (item != null && !item.getType().isAir()) {
                         block.getWorld().dropItem(dropAt, item);
                     }
@@ -423,7 +436,7 @@ public class DeathChestManager {
                 spawnExperience(dropAt, chest.getExperience());
             }
             // Live inventory - see the note in placeBlock about not calling update() here.
-            container.getInventory().clear();
+            blockInventory(container).clear();
             block.setType(Material.AIR, false);
         } else if (drop && chest.getDeathLoc() != null && chest.getDeathLoc().getWorld() != null) {
             // Virtual chest with nowhere sensible to drop. Nothing to do but let it go.
