@@ -46,6 +46,7 @@ import world.bentobox.bentobox.database.DatabaseSetup.DatabaseType;
 import world.bentobox.bentobox.managers.AddonsManager;
 import world.bentobox.bentobox.managers.CommandsManager;
 import world.bentobox.bentobox.managers.FlagsManager;
+import world.bentobox.bentobox.managers.RanksManager;
 
 /**
  * Tests the DeathChest addon lifecycle and game mode hooking.
@@ -294,6 +295,28 @@ class DeathChestTest extends CommonTestSetup {
         addon.onEnable();
         addon.onDisable();
         assertNotNull(addon.getSettings());
+    }
+
+    @Test
+    void testAccessFlagDefaultsToMembers() {
+        addon.onLoad();
+        addon.setState(State.ENABLED);
+        addon.onEnable();
+
+        assertEquals("DEATH_CHEST_ACCESS", addon.getAccessFlag().getID());
+        assertEquals(RanksManager.MEMBER_RANK, addon.getAccessFlag().getDefaultRank());
+        assertTrue(addon.getAccessFlag().getGameModes().contains(gameMode));
+        Mockito.verify(flagsManager).registerFlag(addon, addon.getAccessFlag());
+    }
+
+    @Test
+    void testAccessFlagDefaultsToOwnerWithoutTeamAccess() {
+        addon.onLoad();
+        addon.getSettings().setTeamAccess(false);
+        addon.setState(State.ENABLED);
+        addon.onEnable();
+
+        assertEquals(RanksManager.OWNER_RANK, addon.getAccessFlag().getDefaultRank());
     }
 
     @Test

@@ -40,6 +40,8 @@ import org.mockito.Mock;
 
 import com.google.common.collect.ImmutableSet;
 
+import world.bentobox.bentobox.api.flags.Flag;
+import world.bentobox.bentobox.api.user.User;
 import world.bentobox.deathchest.CommonTestSetup;
 import world.bentobox.deathchest.DeathChest;
 import world.bentobox.deathchest.Settings;
@@ -63,6 +65,7 @@ class ChestListenerTest extends CommonTestSetup {
     private DeathChestRecord chest;
     private World gameWorld;
     private Location chestLocation;
+    private Flag accessFlag;
 
     @BeforeEach
     @Override
@@ -72,6 +75,8 @@ class ChestListenerTest extends CommonTestSetup {
         when(addon.getSettings()).thenReturn(settings);
         when(addon.getManager()).thenReturn(manager);
         when(addon.getIslands()).thenReturn(im);
+        accessFlag = mock(Flag.class);
+        when(addon.getAccessFlag()).thenReturn(accessFlag);
 
         gameWorld = mock(World.class);
         when(gameWorld.getName()).thenReturn("bskyblock_world");
@@ -118,11 +123,12 @@ class ChestListenerTest extends CommonTestSetup {
     }
 
     @Test
-    void testTeamMateMayOpenWhenTeamAccessIsOn() {
+    void testPlayerMayOpenWhenIslandFlagAllows() {
         UUID owner = UUID.randomUUID();
         chest.setOwnerUUID(owner);
         chest.setChestLoc(chestLocation);
         when(island.getMemberSet()).thenReturn(ImmutableSet.of(owner, uuid));
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(true);
         PlayerInteractEvent e = interact();
 
         listener.onInteract(e);
@@ -131,17 +137,47 @@ class ChestListenerTest extends CommonTestSetup {
     }
 
     @Test
-    void testTeamMateIsBlockedWhenTeamAccessIsOff() {
-        settings.setTeamAccess(false);
+    void testChestOfAPlayerWhoLeftTheTeamIsNotOpenToIt() {
         UUID owner = UUID.randomUUID();
         chest.setOwnerUUID(owner);
         chest.setChestLoc(chestLocation);
-        when(island.getMemberSet()).thenReturn(ImmutableSet.of(owner, uuid));
+        // The owner was kicked or left, so only the opener is still in the team
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(uuid));
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(true);
         PlayerInteractEvent e = interact();
 
         listener.onInteract(e);
 
         assertTrue(e.isCancelled());
+    }
+
+    @Test
+    void testPlayerIsBlockedWhenIslandFlagDenies() {
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setChestLoc(chestLocation);
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(false);
+        PlayerInteractEvent e = interact();
+
+        listener.onInteract(e);
+
+        assertTrue(e.isCancelled());
+    }
+
+    @Test
+    void testOnlyOwnerMayOpenChestOffAnyIsland() {
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertFalse(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testOwnerMayOpenEvenWhenIslandFlagDenies() {
+        chest.setChestLoc(chestLocation);
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(false);
+
+        assertTrue(listener.canAccess(mockPlayer, chest));
     }
 
     @Test

@@ -96,8 +96,11 @@ public class Settings implements ConfigObject {
     private int maxChestsPerPlayer = 3;
 
     @ConfigComment("")
-    @ConfigComment("Let island team members open each other's death chests.")
-    @ConfigComment("If false, only the owner can open their own chest.")
+    @ConfigComment("Default for the DEATH_CHEST_ACCESS island flag, which island owners can change")
+    @ConfigComment("in their island settings. true lets island members open each other's death chests,")
+    @ConfigComment("false leaves it to the island owner. The owner of a chest can always open it.")
+    @ConfigComment("Other players can only open the chest while its owner is still in the island's team.")
+    @ConfigComment("Changing this needs a server restart, because the flag is registered at startup.")
     @ConfigEntry(path = "chest.team-access")
     private boolean teamAccess = true;
 

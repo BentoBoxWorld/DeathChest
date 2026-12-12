@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.scheduler.BukkitTask;
 import org.eclipse.jdt.annotation.NonNull;
@@ -11,6 +12,8 @@ import org.eclipse.jdt.annotation.NonNull;
 import world.bentobox.bentobox.api.addons.Addon;
 import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.api.configuration.Config;
+import world.bentobox.bentobox.api.flags.Flag;
+import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.deathchest.commands.AdminDeathChestCommand;
 import world.bentobox.deathchest.commands.DeathChestCommand;
 import world.bentobox.deathchest.data.DeathChestManager;
@@ -38,6 +41,7 @@ public class DeathChest extends Addon {
     private DeathChestManager manager;
     private HologramManager holograms;
     private BukkitTask expiryTask;
+    private Flag accessFlag;
 
     @Override
     public void onLoad() {
@@ -65,6 +69,7 @@ public class DeathChest extends Addon {
             return;
         }
 
+        registerAccessFlag();
         manager = new DeathChestManager(this);
         holograms = new HologramManager(this);
         manager.load();
@@ -108,6 +113,25 @@ public class DeathChest extends Addon {
         if (manager != null) {
             manager.close();
         }
+    }
+
+    /**
+     * Register the DEATH_CHEST_ACCESS island flag, which decides by rank who other than the
+     * owner may open or break a death chest on an island. chest.team-access sets its default.
+     */
+    private void registerAccessFlag() {
+        int defaultRank = settings.isTeamAccess() ? RanksManager.MEMBER_RANK : RanksManager.OWNER_RANK;
+        accessFlag = new Flag.Builder("DEATH_CHEST_ACCESS", Material.CHEST).type(Flag.Type.PROTECTION)
+                .defaultRank(defaultRank).addon(this).build();
+        gameModes.forEach(accessFlag::addGameModeAddon);
+        registerFlag(accessFlag);
+    }
+
+    /**
+     * @return the DEATH_CHEST_ACCESS island flag, or null if the addon is not enabled
+     */
+    public Flag getAccessFlag() {
+        return accessFlag;
     }
 
     /**
