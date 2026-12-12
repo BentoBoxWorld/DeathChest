@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Rương chết"
+      description: "<gray>Ai được mở và phá rương chết của người chơi khác trên đảo</gray>"
+      hint: "<red>Bạn không thể mở rương chết này.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Rương chết</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>Rương chết này không có khối trong thế giới. Hãy yêu cầu nó thay vào đó.</red>"
       teleported: "<green>Đã teletransport đến rương chết của bạn.</green>"
     admin:
-      description: "liệt kê và dọn sạch các rương chết"
-      parameters: "[player|purge]"
+      description: "liệt kê, dọn sạch và khôi phục các rương chết"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Có [number] rương chết được lưu trữ.</green>"
       none: "<gray>[name] không có rương chết nào.</gray>"
       header: "<green>[name] có [number] rương chết:</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>Đã xóa [number] rương chết hết hạn.</green>"
       debug-on: "<green>Gỡ lỗi DeathChest hiện đã BẬT. Mỗi cái chết sẽ được báo cáo trong bảng điều khiển máy chủ.</green>"
       debug-off: "<gray>Gỡ lỗi DeathChest hiện đã tắt.</gray>"
+      unknown-number: "<red>[name] không có rương chết số [number].</red>"
+      given: "<green>Đã trả lại cho [name] [number] chồng vật phẩm từ rương chết của họ.</green>"
+      restored: "<green>Một quản trị viên đã khôi phục rương chết của bạn. Bạn nhận được [number] chồng vật phẩm.</green>"
+      no-block: "<red>Rương chết đó không có khối nào trong thế giới.</red>"
+      teleported: "<green>Đã dịch chuyển đến rương chết của [name].</green>"

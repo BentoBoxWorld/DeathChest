@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Cofres mortuorios"
+      description: "<gray>Quién puede abrir y romper los cofres mortuorios de otros jugadores en la isla</gray>"
+      hint: "<red>No puedes abrir este cofre mortuorio.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Cofre mortuorio</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>Ese cofre mortuorio no tiene un bloque en el mundo. Reclámalo en su lugar.</red>"
       teleported: "<green>Teletransportado a tu cofre mortuorio.</green>"
     admin:
-      description: "enumera y purga cofres mortuorios"
-      parameters: "[player|purge]"
+      description: "enumera, purga y restaura cofres mortuorios"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Hay [number] cofre(s) mortuorio(s) almacenado(s).</green>"
       none: "<gray>[name] no tiene cofres mortuorios.</gray>"
       header: "<green>[name] tiene [number] cofre(s) mortuorio(s):</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>Expiró [number] cofre(s) mortuorio(s).</green>"
       debug-on: "<green>La depuración de DeathChest está ahora ACTIVADA. Cada muerte se informará en la consola del servidor.</green>"
       debug-off: "<gray>La depuración de DeathChest está ahora desactivada.</gray>"
+      unknown-number: "<red>[name] no tiene el cofre mortuorio número [number].</red>"
+      given: "<green>Se devolvieron a [name] [number] pila(s) de objetos de su cofre mortuorio.</green>"
+      restored: "<green>Un administrador restauró tu cofre mortuorio. Has recibido [number] pila(s) de objetos.</green>"
+      no-block: "<red>Ese cofre mortuorio no tiene bloque en el mundo.</red>"
+      teleported: "<green>Teletransportado al cofre mortuorio de [name].</green>"

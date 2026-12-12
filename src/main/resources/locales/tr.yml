@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Ölüm sandıkları"
+      description: "<gray>Adadaki diğer oyuncuların ölüm sandıklarını kimin açıp kırabileceği</gray>"
+      hint: "<red>Bu ölüm sandığını açamazsın.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Ölüm Sandığı</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>Bu ölüm sandığının dünyada bir bloğu yok. Bunun yerine talep edin.</red>"
       teleported: "<green>Ölüm sandığınıza ışınlandınız.</green>"
     admin:
-      description: "ölüm sandıklarını listeleyin ve temizleyin"
-      parameters: "[player|purge]"
+      description: "ölüm sandıklarını listeleyin, temizleyin ve geri yükleyin"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>[number] ölüm sandığı saklanıyor.</green>"
       none: "<gray>[name]'in ölüm sandığı yok.</gray>"
       header: "<green>[name]'in [number] ölüm sandığı var:</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>[number] süresi dolmuş ölüm sandığı silindi.</green>"
       debug-on: "<green>DeathChest hata ayıklama artık AÇIK. Her ölüm sunucu konsolunda bildirilecek.</green>"
       debug-off: "<gray>DeathChest hata ayıklama artık kapalı.</gray>"
+      unknown-number: "<red>[name] adlı oyuncunun [number] numaralı ölüm sandığı yok.</red>"
+      given: "<green>[name] adlı oyuncuya ölüm sandığından [number] eşya yığını geri verildi.</green>"
+      restored: "<green>Bir yönetici ölüm sandığını geri yükledi. [number] eşya yığını aldın.</green>"
+      no-block: "<red>Bu ölüm sandığının dünyada bir bloğu yok.</red>"
+      teleported: "<green>[name] adlı oyuncunun ölüm sandığına ışınlandın.</green>"

@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Truhly smrti"
+      description: "<gray>Kdo smí otevírat a rozbíjet truhly smrti ostatních hráčů na ostrově</gray>"
+      hint: "<red>Tuto truhlu smrti nemůžete otevřít.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Truhla smrti</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>Tato truhla smrti nemá blok na světě. Místo toho si ji vezměte.</red>"
       teleported: "<green>Teleportováno k vaší truhle smrti.</green>"
     admin:
-      description: "seznam a smazání truhel smrti"
-      parameters: "[player|purge]"
+      description: "seznam, smazání a obnovení truhel smrti"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Je uloženo [number] truhel smrti.</green>"
       none: "<gray>Hráč [name] nemá žádné truhly smrti.</gray>"
       header: "<green>Hráč [name] má [number] truhel smrti:</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>Smazáno [number] truhel smrti.</green>"
       debug-on: "<green>Ladění DeathChest je nyní ZAPNUTO. Každá smrt bude hlášena v konzoli serveru.</green>"
       debug-off: "<gray>Ladění DeathChest je nyní vypnuto.</gray>"
+      unknown-number: "<red>Hráč [name] nemá truhlu smrti číslo [number].</red>"
+      given: "<green>Hráči [name] bylo vráceno [number] stack(ů) předmětů z jeho truhly smrti.</green>"
+      restored: "<green>Administrátor obnovil vaši truhlu smrti. Obdrželi jste [number] stack(ů) předmětů.</green>"
+      no-block: "<red>Tato truhla smrti nemá ve světě žádný blok.</red>"
+      teleported: "<green>Teleportováno k truhle smrti hráče [name].</green>"

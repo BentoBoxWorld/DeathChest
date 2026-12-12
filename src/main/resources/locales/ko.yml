@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "죽음의 상자"
+      description: "<gray>섬에서 다른 플레이어의 죽음의 상자를 열고 부술 수 있는 사람</gray>"
+      hint: "<red>이 죽음의 상자를 열 수 없습니다.</red>"
 deathchest:
   hologram: |-
     <gold><bold>죽음의 상자</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>이 죽음의 상자는 월드에 존재하지 않습니다. 회수하세요.</red>"
       teleported: "<green>죽음의 상자로 텔레포트되었습니다.</green>"
     admin:
-      description: "죽음의 상자를 나열하고 purge합니다"
-      parameters: "[player|purge]"
+      description: "죽음의 상자를 나열, purge 및 복원합니다"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>저장된 죽음의 상자는 [number]개입니다.</green>"
       none: "<gray>[name]은 죽음의 상자가 없습니다.</gray>"
       header: "<green>[name]은 죽음의 상자 [number]개를 가지고 있습니다:</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>만료된 죽음의 상자 [number]개를 삭제했습니다.</green>"
       debug-on: "<green>DeathChest 디버그가 켜졌습니다. 모든 죽음이 서버 콘솔에 보고됩니다.</green>"
       debug-off: "<gray>DeathChest 디버그가 꺼졌습니다.</gray>"
+      unknown-number: "<red>[name]에게 [number]번 죽음의 상자가 없습니다.</red>"
+      given: "<green>[name]에게 죽음의 상자의 아이템 [number]묶음을 돌려주었습니다.</green>"
+      restored: "<green>관리자가 죽음의 상자를 복원했습니다. 아이템 [number]묶음을 받았습니다.</green>"
+      no-block: "<red>그 죽음의 상자는 월드에 블록이 없습니다.</red>"
+      teleported: "<green>[name]의 죽음의 상자로 텔레포트했습니다.</green>"

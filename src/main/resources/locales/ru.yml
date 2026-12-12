@@ -1,3 +1,9 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Сундуки смерти"
+      description: "<gray>Кто может открывать и ломать сундуки смерти других игроков на острове</gray>"
+      hint: "<red>Вы не можете открыть этот сундук смерти.</red>"
 deathchest:
   hologram: |-
     <gold><bold>Сундук смерти</bold></gold>
@@ -30,8 +36,8 @@ deathchest:
       no-block-to-visit: "<red>Этот сундук смерти отсутствует в мире. Заберите его вместо этого.</red>"
       teleported: "<green>Телепортированы на ваш сундук смерти.</green>"
     admin:
-      description: "список и удаление сундуков смерти"
-      parameters: "[player|purge]"
+      description: "список, удаление и восстановление сундуков смерти"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Хранится [number] сундук(и) смерти.</green>"
       none: "<gray>У [name] нет сундуков смерти.</gray>"
       header: "<green>У [name] есть [number] сундук(и) смерти:</green>"
@@ -39,3 +45,8 @@ deathchest:
       purged: "<green>Удалено [number] сундук(и) смерти.</green>"
       debug-on: "<green>Отладка DeathChest теперь ВКЛЮЧЕНА. Каждая смерть будет сообщаться в консоли сервера.</green>"
       debug-off: "<gray>Отладка DeathChest теперь выключена.</gray>"
+      unknown-number: "<red>У [name] нет сундука смерти с номером [number].</red>"
+      given: "<green>Игроку [name] возвращено стаков предметов из его сундука смерти: [number].</green>"
+      restored: "<green>Администратор восстановил ваш сундук смерти. Получено стаков предметов: [number].</green>"
+      no-block: "<red>У этого сундука смерти нет блока в мире.</red>"
+      teleported: "<green>Вы телепортированы к сундуку смерти [name].</green>"
