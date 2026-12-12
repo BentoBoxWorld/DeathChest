@@ -3,6 +3,7 @@ package world.bentobox.deathchest.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -32,6 +33,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Container;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -179,6 +181,20 @@ class DeathChestManagerTest extends CommonTestSetup {
         verify(chestBlock).setType(Material.CHEST, false);
         assertTrue(manager.getChestAt(chest.getChestLoc()).isPresent());
         verify(holograms).spawn(chest);
+        assertNull(chest.getKillerUUID(), "Not a PvP death");
+    }
+
+    @Test
+    void testCreateChestRecordsTheKiller() {
+        Player killer = mock(Player.class);
+        UUID killerId = UUID.randomUUID();
+        when(killer.getUniqueId()).thenReturn(killerId);
+        when(mockPlayer.getKiller()).thenReturn(killer);
+
+        DeathChestRecord chest = manager.createChest(mockPlayer,
+                new ArrayList<>(List.of(new ItemStack(Material.DIAMOND))), 0);
+
+        assertEquals(killerId, chest.getKillerUUID());
     }
 
     /**

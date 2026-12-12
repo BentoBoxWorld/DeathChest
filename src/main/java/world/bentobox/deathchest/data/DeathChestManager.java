@@ -147,6 +147,10 @@ public class DeathChestManager {
         chest.setOwnerName(player.getName());
         chest.setDeathLoc(player.getLocation());
         chest.setDeathTime(System.currentTimeMillis());
+        Player killer = player.getKiller();
+        if (killer != null && !killer.equals(player)) {
+            chest.setKillerUUID(killer.getUniqueId());
+        }
         chest.setExperience(xp);
         int expiryMinutes = permissionValue(player, "deathchest.expiry", settings.getExpiryMinutes());
         if (expiryMinutes > 0) {

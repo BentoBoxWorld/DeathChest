@@ -181,6 +181,38 @@ class ChestListenerTest extends CommonTestSetup {
     }
 
     @Test
+    void testKillerMayLootWhenEnabled() {
+        settings.setKillerCanLoot(true);
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(uuid);
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertTrue(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testKillerIsBlockedWhenDisabled() {
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(uuid);
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertFalse(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
+    void testOtherPlayerIsBlockedEvenWhenKillerMayLoot() {
+        settings.setKillerCanLoot(true);
+        chest.setOwnerUUID(UUID.randomUUID());
+        chest.setKillerUUID(UUID.randomUUID());
+        chest.setChestLoc(chestLocation);
+        when(im.getIslandAt(any(Location.class))).thenReturn(Optional.empty());
+
+        assertFalse(listener.canAccess(mockPlayer, chest));
+    }
+
+    @Test
     void testLeftClickIsIgnored() {
         PlayerInteractEvent e = new PlayerInteractEvent(mockPlayer, Action.LEFT_CLICK_BLOCK, null, chestBlock,
                 BlockFace.UP);

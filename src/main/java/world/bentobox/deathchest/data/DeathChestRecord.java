@@ -64,6 +64,12 @@ public class DeathChestRecord implements DataObject {
     private long deathTime;
 
     /**
+     * UUID of the player who killed the owner, as a string, or null if it was not a PvP kill.
+     */
+    @Expose
+    private String killer;
+
+    /**
      * Epoch millis when this chest expires, or 0 if it never expires.
      */
     @Expose
@@ -197,6 +203,18 @@ public class DeathChestRecord implements DataObject {
 
     public void setIslandId(String islandId) {
         this.islandId = islandId;
+    }
+
+    public UUID getKillerUUID() {
+        try {
+            return killer == null ? null : UUID.fromString(killer);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public void setKillerUUID(UUID uuid) {
+        this.killer = uuid == null ? null : uuid.toString();
     }
 
     public long getDeathTime() {
