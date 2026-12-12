@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -139,6 +141,58 @@ class AdminDeathChestCommandTest extends CommonTestSetup {
         assertTrue(command.execute(user, "deathchest", List.of("someone")));
 
         verify(user).sendMessage("deathchest.commands.admin.none", "[name]", "someone");
+    }
+
+    @Test
+    void testGiveRestoresTheChestToAnOnlinePlayer() {
+        when(pm.getUUID("someone")).thenReturn(target);
+        when(manager.getChests(target)).thenReturn(List.of(chest));
+        Player owner = mock(Player.class);
+        when(owner.getName()).thenReturn("someone");
+        when(owner.getUniqueId()).thenReturn(target);
+        when(owner.getWorld()).thenReturn(world);
+        mockedBukkit.when(() -> org.bukkit.Bukkit.getPlayer(target)).thenReturn(owner);
+        when(manager.restore(owner, chest)).thenReturn(2);
+
+        assertTrue(command.execute(user, "deathchest", List.of("give", "someone", "1")));
+
+        verify(manager).restore(owner, chest);
+        verify(user).sendMessage("deathchest.commands.admin.given", "[name]", "someone", "[number]", "2");
+    }
+
+    @Test
+    void testGiveToAnOfflinePlayerIsRefused() {
+        when(pm.getUUID("someone")).thenReturn(target);
+        when(manager.getChests(target)).thenReturn(List.of(chest));
+        mockedBukkit.when(() -> org.bukkit.Bukkit.getPlayer(target)).thenReturn(null);
+
+        assertFalse(command.execute(user, "deathchest", List.of("give", "someone", "1")));
+
+        verify(user).sendMessage("general.errors.offline-player");
+        verify(manager, never()).restore(any(), any());
+    }
+
+    @Test
+    void testGiveWithAnUnknownChestNumber() {
+        when(pm.getUUID("someone")).thenReturn(target);
+        when(manager.getChests(target)).thenReturn(List.of(chest));
+
+        assertFalse(command.execute(user, "deathchest", List.of("give", "someone", "5")));
+
+        verify(user).sendMessage("deathchest.commands.admin.unknown-number", "[name]", "someone", "[number]", "5");
+        verify(manager, never()).restore(any(), any());
+    }
+
+    @Test
+    void testTeleportToAChestWithNoBlock() {
+        chest.setChestLoc(null);
+        when(user.isPlayer()).thenReturn(true);
+        when(pm.getUUID("someone")).thenReturn(target);
+        when(manager.getChests(target)).thenReturn(List.of(chest));
+
+        assertFalse(command.execute(user, "deathchest", List.of("tp", "someone", "1")));
+
+        verify(user).sendMessage("deathchest.commands.admin.no-block");
     }
 
     @Test
