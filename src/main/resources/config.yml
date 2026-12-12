@@ -52,6 +52,8 @@ chest:
   # Default for the DEATH_CHEST_ACCESS island flag, which island owners can change
   # in their island settings. true lets island members open each other's death chests,
   # false leaves it to the island owner. The owner of a chest can always open it.
+  # Other players can only open the chest while its owner is still in the island's team.
+  # Changing this needs a server restart, because the flag is registered at startup.
   team-access: true
   #
   # Stop death chests being blown up by creepers, TNT and so on.

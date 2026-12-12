@@ -124,14 +124,31 @@ class ChestListenerTest extends CommonTestSetup {
 
     @Test
     void testPlayerMayOpenWhenIslandFlagAllows() {
-        chest.setOwnerUUID(UUID.randomUUID());
+        UUID owner = UUID.randomUUID();
+        chest.setOwnerUUID(owner);
         chest.setChestLoc(chestLocation);
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(owner, uuid));
         when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(true);
         PlayerInteractEvent e = interact();
 
         listener.onInteract(e);
 
         assertFalse(e.isCancelled());
+    }
+
+    @Test
+    void testChestOfAPlayerWhoLeftTheTeamIsNotOpenToIt() {
+        UUID owner = UUID.randomUUID();
+        chest.setOwnerUUID(owner);
+        chest.setChestLoc(chestLocation);
+        // The owner was kicked or left, so only the opener is still in the team
+        when(island.getMemberSet()).thenReturn(ImmutableSet.of(uuid));
+        when(island.isAllowed(any(User.class), eq(accessFlag))).thenReturn(true);
+        PlayerInteractEvent e = interact();
+
+        listener.onInteract(e);
+
+        assertTrue(e.isCancelled());
     }
 
     @Test

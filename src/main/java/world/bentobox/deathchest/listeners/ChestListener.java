@@ -223,10 +223,13 @@ public class ChestListener implements Listener {
         if (owner == null || owner.equals(player.getUniqueId())) {
             return true;
         }
-        // Anyone else needs the island's DEATH_CHEST_ACCESS rank where the chest sits
+        // Anyone else needs the island's DEATH_CHEST_ACCESS rank where the chest sits, and the
+        // chest's owner must still be in that island's team. Otherwise a player who died and was
+        // then kicked, or left, would have their chest looted by the team they left.
         Location chestLocation = chest.getChestLoc();
         return chestLocation != null && addon.getIslands().getIslandAt(chestLocation)
-                .map(island -> island.isAllowed(User.getInstance(player), addon.getAccessFlag()))
+                .map(island -> island.getMemberSet().contains(owner)
+                        && island.isAllowed(User.getInstance(player), addon.getAccessFlag()))
                 .orElse(false);
     }
 }
