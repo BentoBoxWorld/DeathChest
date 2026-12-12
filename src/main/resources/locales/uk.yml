@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Сундуки смерті"
+      description: "<gray>Хто може відкривати й ламати сундуки смерті інших гравців на острові</gray>"
+      hint: "<red>Ви не можете відкрити цей сундук смерті.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Сундук смерті</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Ваші предмети знаходяться в сундуку смерті в <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Немає місця для розміщення сундука, тому ваші предмети зберігаються для вас. Використайте <aqua>/[label] deathchest</aqua> для їх отримання.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "зберігаються для вас"
       never-expires: "не зникає"
       minutes-left: "[number] хв залишилось"
+      not-on-your-island: "<red>Цей сундук смерті на острові іншого гравця, тому ви не можете до нього телепортуватися.</red>"
       unknown-number: "<red>Немає сундука смерті номер [number].</red>"
       claimed: "<green>Ви отримали [number] стак(и) предметів.</green>"
       nothing-to-claim: "<gray>Для цього сундука немає збережених предметів - відкрийте його самостійно.</gray>"
       no-block-to-visit: "<red>Цей сундук смерті відсутній у світі. Заберіть його замість цього.</red>"
       teleported: "<green>Телепортовані до вашого сундука смерті.</green>"
     admin:
-      description: "список та видалення сундуків смерті"
-      parameters: "[player|purge]"
+      description: "список, видалення та відновлення сундуків смерті"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Збережено [number] сундук(и) смерті.</green>"
       none: "<gray>У [name] немає сундуків смерті.</gray>"
       header: "<green>У [name] є [number] сундук(и) смерті:</green>"
       entry: "<aqua>[number].</aqua> <white>сундук: [description]</white> <gray>загинув у: [death]</gray>"
       purged: "<green>Видалено [number] сундук(и) смерті.</green>"
+      debug-on: "<green>Налагодження DeathChest тепер УВІМКНЕНО. Кожна смерть буде повідомлена в консолі сервера.</green>"
+      debug-off: "<gray>Налагодження DeathChest тепер вимкнено.</gray>"
+      unknown-number: "<red>У [name] немає сундука смерті з номером [number].</red>"
+      given: "<green>Гравцю [name] повернуто стаків предметів з його сундука смерті: [number].</green>"
+      restored: "<green>Адміністратор відновив ваш сундук смерті. Отримано стаків предметів: [number].</green>"
+      no-block: "<red>Цей сундук смерті не має блоку у світі.</red>"
+      teleported: "<green>Вас телепортовано до сундука смерті [name].</green>"

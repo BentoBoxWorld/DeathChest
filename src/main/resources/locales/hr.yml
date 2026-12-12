@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Škrinje smrti"
+      description: "<gray>Tko smije otvarati i razbijati škrinje smrti drugih igrača na otoku</gray>"
+      hint: "<red>Ne možeš otvoriti ovu škrinju smrti.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Škrinja smrti</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Tvoji predmeti su u škrinji smrti na <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nije bilo mjesta za škrinju, pa se tvoji predmeti čuvaju. Koristi <aqua>/[label] deathchest</aqua> da ih dobiješ.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "čuvan za tebe"
       never-expires: "nikada ne istječe"
       minutes-left: "[number] min preostalo"
+      not-on-your-island: "<red>Ova škrinja smrti je na otoku drugog igrača, pa se ne možeš teleportirati do nje.</red>"
       unknown-number: "<red>Nema škrinje broj [number].</red>"
       claimed: "<green>Dobio si [number] hrpu(e) predmeta.</green>"
       nothing-to-claim: "<gray>Nema ničega za povratak za ovu škrinju - idi i otvori je.</gray>"
       no-block-to-visit: "<red>Ova škrinja smrti nema bloka na svijetu. Umjesto toga je preuzmi.</red>"
       teleported: "<green>Teleportiran k svojoj škrinji smrti.</green>"
     admin:
-      description: "popis i brisanje škrinja smrti"
-      parameters: "[player|purge]"
+      description: "popis, brisanje i vraćanje škrinja smrti"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Pohranjeno je [number] škrinje(u) smrti.</green>"
       none: "<gray>Igrač [name] nema nikakve škrinje smrti.</gray>"
       header: "<green>Igrač [name] ima [number] škrinje(u) smrti:</green>"
       entry: "<aqua>[number].</aqua> <white>škrinja: [description]</white> <gray>umro je u: [death]</gray>"
       purged: "<green>Obrisano [number] škrinje(u) smrti.</green>"
+      debug-on: "<green>DeathChest ispravljanje pogrešaka je sada UKLJUČENO. Svaka smrt bit će prijavljena u konzoli poslužitelja.</green>"
+      debug-off: "<gray>DeathChest ispravljanje pogrešaka je sada isključeno.</gray>"
+      unknown-number: "<red>Igrač [name] nema škrinju smrti broj [number].</red>"
+      given: "<green>Igraču [name] vraćeno je [number] hrpa predmeta iz njegove škrinje smrti.</green>"
+      restored: "<green>Administrator je vratio tvoju škrinju smrti. Dobio si [number] hrpa predmeta.</green>"
+      no-block: "<red>Ova škrinja smrti nema blok u svijetu.</red>"
+      teleported: "<green>Teleportiran do škrinje smrti igrača [name].</green>"

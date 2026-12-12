@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Halálládák"
+      description: "<gray>Ki nyithatja ki és törheti el más játékosok halálládáit a szigeten</gray>"
+      hint: "<red>Nem nyithatod ki ezt a halálládát.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Halálláda</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>A tárgyaid egy halálláda <aqua>[world] [number], [y], [z]</aqua> koordinátáin vannak.</green>"
     stored-virtual: "<gold>Nincs hely a halálládához, ezért a tárgyaid számunkra kerültek tárolásra. Használd az <aqua>/[label] deathchest</aqua> parancsot, hogy vissza kapd őket.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "tárolásra kerültek"
       never-expires: "soha nem jár le"
       minutes-left: "[number] perc marad"
+      not-on-your-island: "<red>Ez a halálláda egy másik játékos szigetén van, ezért nem teleportálhatsz hozzá.</red>"
       unknown-number: "<red>Nincs [number] számú halálláda.</red>"
       claimed: "<green>Kapott [number] tárgycsomag(ot).</green>"
       nothing-to-claim: "<gray>Nincs mit visszavenni ebből a ládából - nyisd ki magad.</gray>"
       no-block-to-visit: "<red>Ennek a halálládának nincs blokkja a világban. Vedd át helyette.</red>"
       teleported: "<green>Teleportálva a halálládádhoz.</green>"
     admin:
-      description: "Halálládákat listáz és lejárt ládákat töröl"
-      parameters: "[player|purge]"
+      description: "Halálládákat listáz, töröl és visszaállít"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>[number] halálláda van tárolva.</green>"
       none: "<gray>[name] nincs halálládája.</gray>"
       header: "<green>[name]-nak [number] halálládája van:</green>"
       entry: "<aqua>[number].</aqua> <white>láda: [description]</white> <gray>meghalt helyen: [death]</gray>"
       purged: "<green>[number] halálláda törlésre került.</green>"
+      debug-on: "<green>A DeathChest hibakeresés most BE van kapcsolva. Minden halál jelentve lesz a szerver konzolján.</green>"
+      debug-off: "<gray>A DeathChest hibakeresés most ki van kapcsolva.</gray>"
+      unknown-number: "<red>[name] játékosnak nincs [number]. számú halálládája.</red>"
+      given: "<green>[name] játékos visszakapott [number] tárgyköteget a halálládájából.</green>"
+      restored: "<green>Egy admin visszaállította a halálládádat. [number] tárgyköteget kaptál.</green>"
+      no-block: "<red>Ennek a halálládának nincs blokkja a világban.</red>"
+      teleported: "<green>Teleportálva [name] játékos halálládájához.</green>"

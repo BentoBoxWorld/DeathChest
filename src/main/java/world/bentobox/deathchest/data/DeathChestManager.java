@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.Nullable;
 
+import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.deathchest.DeathChest;
@@ -106,6 +107,13 @@ public class DeathChestManager {
     }
 
     /**
+     * @return true if at least one death chest is placed in a world
+     */
+    public boolean hasPlacedChests() {
+        return !byLocation.isEmpty();
+    }
+
+    /**
      * @param owner player uuid
      * @return that player's death chests, newest first
      */
@@ -139,13 +147,20 @@ public class DeathChestManager {
         chest.setOwnerName(player.getName());
         chest.setDeathLoc(player.getLocation());
         chest.setDeathTime(System.currentTimeMillis());
+        Player killer = player.getKiller();
+        if (killer != null && !killer.equals(player)) {
+            chest.setKillerUUID(killer.getUniqueId());
+        }
         chest.setExperience(xp);
-        if (settings.getExpiryMinutes() > 0) {
-            chest.setExpiryTime(chest.getDeathTime() + settings.getExpiryMinutes() * 60_000L);
+        int expiryMinutes = permissionValue(player, "deathchest.expiry", settings.getExpiryMinutes());
+        if (expiryMinutes > 0) {
+            chest.setExpiryTime(chest.getDeathTime() + expiryMinutes * 60_000L);
         }
 
         List<ItemStack> remaining = new ArrayList<>(drops);
-        placer.findSpot(player.getUniqueId(), player.getLocation()).ifPresent(placement -> {
+        // A kill that the killer may loot keeps the chest at the kill site where that island has PvP on
+        boolean lootableKill = settings.isKillerCanLoot() && chest.getKillerUUID() != null;
+        placer.findSpot(player.getUniqueId(), player.getLocation(), lootableKill).ifPresent(placement -> {
             chest.setIslandId(placement.island().getUniqueId());
             if (placeBlock(placement.location(), remaining)) {
                 chest.setChestLoc(placement.location());
@@ -156,9 +171,24 @@ public class DeathChestManager {
 
         cache.put(chest.getUniqueId(), chest);
         indexLocation(chest);
+        addon.getHolograms().spawn(chest);
         handler.saveObjectAsync(chest);
-        enforceMaxChests(player.getUniqueId());
+        enforceMaxChests(player.getUniqueId(),
+                permissionValue(player, "deathchest.maxchests", settings.getMaxChestsPerPlayer()));
         return chest;
+    }
+
+    /**
+     * Read a number from a player's [gamemode].deathchest.[name].[number] permission.
+     *
+     * @param player       player to check
+     * @param name         permission name after the game mode prefix
+     * @param defaultValue value from config.yml, used when the player has no such permission
+     * @return the number, where 0 means no limit
+     */
+    private int permissionValue(@NonNull Player player, String name, int defaultValue) {
+        String prefix = addon.getPlugin().getIWM().getPermissionPrefix(player.getWorld());
+        return User.getInstance(player).getPermissionValue(prefix + name, defaultValue);
     }
 
     /**
@@ -183,12 +213,12 @@ public class DeathChestManager {
             block.setType(Material.AIR, false);
             return false;
         }
-        // getInventory() on a placed block state is the live tile entity inventory, so adding to
+        // The inventory of a placed block state is the live tile entity inventory, so adding to
         // it takes effect immediately. Do NOT call container.update() afterwards: update() writes
         // the snapshot captured by getState() back over the block, and that snapshot was taken
         // when the chest was empty, so it wipes everything just added.
         List<ItemStack> leftovers = new ArrayList<>(
-                container.getInventory().addItem(items.toArray(new ItemStack[0])).values());
+                blockInventory(container).addItem(items.toArray(new ItemStack[0])).values());
         items.clear();
         items.addAll(leftovers);
         return true;
@@ -218,6 +248,7 @@ public class DeathChestManager {
         Block block = getBlock(chest);
         if (block == null || !(block.getState() instanceof Container container)) {
             // The block is gone. Everything the addon still holds becomes a virtual chest.
+            addon.getHolograms().remove(chest);
             chest.setChestLoc(null);
             byLocation.values().remove(chest.getUniqueId());
             if (isEmpty(chest)) {
@@ -230,10 +261,10 @@ public class DeathChestManager {
         List<ItemStack> stored = readItems(chest);
         if (!stored.isEmpty()) {
             // Live inventory - see the note in placeBlock about not calling update() here.
-            stored = new ArrayList<>(container.getInventory().addItem(stored.toArray(new ItemStack[0])).values());
+            stored = new ArrayList<>(blockInventory(container).addItem(stored.toArray(new ItemStack[0])).values());
             chest.setItems(ItemSerializer.toBase64(stored));
         }
-        if (stored.isEmpty() && isInventoryEmpty(container.getInventory()) && chest.getExperience() == 0) {
+        if (stored.isEmpty() && isInventoryEmpty(blockInventory(container)) && chest.getExperience() == 0) {
             delete(chest);
             block.setType(Material.AIR, false);
             return;
@@ -256,6 +287,19 @@ public class DeathChestManager {
                     + e.getMessage());
             return new ArrayList<>();
         }
+    }
+
+    /**
+     * The inventory of this block alone. For a chest that has been joined to another into a
+     * double chest, {@code getInventory()} is the whole double chest, and the death chest must
+     * not hand out, refill into, drop or clear the other half.
+     *
+     * @param container container block state
+     * @return the live inventory of just this block
+     */
+    static Inventory blockInventory(@NonNull Container container) {
+        return container instanceof org.bukkit.block.Chest chest ? chest.getBlockInventory()
+                : container.getInventory();
     }
 
     /**
@@ -311,6 +355,32 @@ public class DeathChestManager {
     }
 
     /**
+     * Hand a whole death chest back to a player: what the addon is holding and, if the chest
+     * block is still there, what is in it. The block and the record are then removed.
+     *
+     * @param player player to give to
+     * @param chest  record to restore
+     * @return number of item stacks handed over
+     */
+    public int restore(@NonNull Player player, @NonNull DeathChestRecord chest) {
+        List<ItemStack> items = new ArrayList<>(readItems(chest));
+        Block block = getBlock(chest);
+        if (block != null && block.getState() instanceof Container container) {
+            for (ItemStack item : blockInventory(container).getContents()) {
+                if (item != null && !item.getType().isAir()) {
+                    items.add(item);
+                }
+            }
+            blockInventory(container).clear();
+            block.setType(Material.AIR, false);
+        }
+        chest.setItems(ItemSerializer.toBase64(items));
+        int given = claim(player, chest);
+        delete(chest);
+        return given;
+    }
+
+    /**
      * Give a player the experience held by a chest they have just opened.
      *
      * @param player player opening the chest
@@ -325,11 +395,13 @@ public class DeathChestManager {
     }
 
     /**
-     * Remove a record from the cache and the database. Does not touch the world.
+     * Remove a record from the cache and the database, and take down its hologram.
+     * Does not touch any blocks.
      *
      * @param chest record to delete
      */
     public void delete(@NonNull DeathChestRecord chest) {
+        addon.getHolograms().remove(chest);
         cache.remove(chest.getUniqueId());
         byLocation.values().remove(chest.getUniqueId());
         handler.deleteObject(chest);
@@ -355,7 +427,7 @@ public class DeathChestManager {
         if (block != null && block.getState() instanceof Container container) {
             if (drop) {
                 Location dropAt = block.getLocation().add(0.5, 0.5, 0.5);
-                for (ItemStack item : container.getInventory().getContents()) {
+                for (ItemStack item : blockInventory(container).getContents()) {
                     if (item != null && !item.getType().isAir()) {
                         block.getWorld().dropItem(dropAt, item);
                     }
@@ -364,7 +436,7 @@ public class DeathChestManager {
                 spawnExperience(dropAt, chest.getExperience());
             }
             // Live inventory - see the note in placeBlock about not calling update() here.
-            container.getInventory().clear();
+            blockInventory(container).clear();
             block.setType(Material.AIR, false);
         } else if (drop && chest.getDeathLoc() != null && chest.getDeathLoc().getWorld() != null) {
             // Virtual chest with nowhere sensible to drop. Nothing to do but let it go.
@@ -393,12 +465,12 @@ public class DeathChestManager {
     }
 
     /**
-     * Expire a player's oldest chests until they are within the configured limit.
+     * Expire a player's oldest chests until they are within their limit.
      *
      * @param owner player uuid
+     * @param max   most chests the player may have, 0 for no limit
      */
-    private void enforceMaxChests(@NonNull UUID owner) {
-        int max = addon.getSettings().getMaxChestsPerPlayer();
+    private void enforceMaxChests(@NonNull UUID owner, int max) {
         if (max <= 0) {
             return;
         }

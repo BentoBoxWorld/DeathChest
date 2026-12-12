@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Truhly smrti"
+      description: "<gray>Kdo smí otevírat a rozbíjet truhly smrti ostatních hráčů na ostrově</gray>"
+      hint: "<red>Tuto truhlu smrti nemůžete otevřít.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Truhla smrti</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Vaše věci jsou v truhle smrti na <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nebylo se kam márnici umístit, takže vaše věci jsou nyní uschovány. Použijte <aqua>/[label] deathchest</aqua> abyste je dostali zpět.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "uschovány pro vás"
       never-expires: "neexpiruje"
       minutes-left: "[number] min zbývá"
+      not-on-your-island: "<red>Tato truhla smrti je na ostrově jiného hráče, takže se k ní nemůžete teleportovat.</red>"
       unknown-number: "<red>Neexistuje žádná truhla smrti číslo [number].</red>"
       claimed: "<green>Obdrželi jste [number] stack(y) věcí.</green>"
       nothing-to-claim: "<gray>Pro tuto truhlu není nic k obnovení - jděte si ji otevřít.</gray>"
       no-block-to-visit: "<red>Tato truhla smrti nemá blok na světě. Místo toho si ji vezměte.</red>"
       teleported: "<green>Teleportováno k vaší truhle smrti.</green>"
     admin:
-      description: "seznam a smazání truhel smrti"
-      parameters: "[player|purge]"
+      description: "seznam, smazání a obnovení truhel smrti"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Je uloženo [number] truhel smrti.</green>"
       none: "<gray>Hráč [name] nemá žádné truhly smrti.</gray>"
       header: "<green>Hráč [name] má [number] truhel smrti:</green>"
       entry: "<aqua>[number].</aqua> <white>truhla: [description]</white> <gray>zemřel v: [death]</gray>"
       purged: "<green>Smazáno [number] truhel smrti.</green>"
+      debug-on: "<green>Ladění DeathChest je nyní ZAPNUTO. Každá smrt bude hlášena v konzoli serveru.</green>"
+      debug-off: "<gray>Ladění DeathChest je nyní vypnuto.</gray>"
+      unknown-number: "<red>Hráč [name] nemá truhlu smrti číslo [number].</red>"
+      given: "<green>Hráči [name] bylo vráceno [number] stack(ů) předmětů z jeho truhly smrti.</green>"
+      restored: "<green>Administrátor obnovil vaši truhlu smrti. Obdrželi jste [number] stack(ů) předmětů.</green>"
+      no-block: "<red>Tato truhla smrti nemá ve světě žádný blok.</red>"
+      teleported: "<green>Teleportováno k truhle smrti hráče [name].</green>"

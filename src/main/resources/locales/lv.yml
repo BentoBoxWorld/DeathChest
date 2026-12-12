@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Nāves lādes"
+      description: "<gray>Kas drīkst atvērt un salauzt citu spēlētāju nāves lādes uz salas</gray>"
+      hint: "<red>Tu nevari atvērt šo nāves lādi.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Nāves lāde</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Jūsu preces atrodas nāves lādē <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nav vietas nāves lādei, tāpēc jūsu preces tiek glabātas jums. Izmantojiet <aqua>/[label] deathchest</aqua> to tām atgriezties.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "glabāts jums"
       never-expires: "nekad neizbirst"
       minutes-left: "[number] min paliek"
+      not-on-your-island: "<red>Šī nāves lāde ir cita spēlētāja salā, tāpēc tu nevari uz to teleportēties.</red>"
       unknown-number: "<red>Nav nāves lādes numurs [number].</red>"
       claimed: "<green>Jūs saņēmāt [number] vielu kaudzi/kaudzes.</green>"
       nothing-to-claim: "<gray>Šai lādei nav turējamo prieču - atvēra to pats.</gray>"
       no-block-to-visit: "<red>Šī nāves lāde pasaulē neeksistē. Ņemiet to vietā.</red>"
       teleported: "<green>Teleportēti uz savu nāves lādi.</green>"
     admin:
-      description: "rādīt un notīrīt nāves lādes"
-      parameters: "[player|purge]"
+      description: "rādīt, notīrīt un atjaunot nāves lādes"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Ir [number] nāves lāde/lādes:</green>"
       none: "<gray>[name] nāves lāžu nav.</gray>"
       header: "<green>[name] ir [number] nāves lāde/lādes:</green>"
       entry: "<aqua>[number].</aqua> <white>lāde: [description]</white> <gray>gāja bojā: [death]</gray>"
       purged: "<green>Notīrīti [number] nāves lāde/lādes.</green>"
+      debug-on: "<green>DeathChest atkļūdošana tagad ir IESLĒGTA. Katra nāve tiks ziņota servera konsolē.</green>"
+      debug-off: "<gray>DeathChest atkļūdošana tagad ir izslēgta.</gray>"
+      unknown-number: "<red>Spēlētājam [name] nav nāves lādes numur [number].</red>"
+      given: "<green>Spēlētājam [name] atdotas [number] priekšmetu kaudzes no viņa nāves lādes.</green>"
+      restored: "<green>Administrators atjaunoja tavu nāves lādi. Tu saņēmi [number] priekšmetu kaudzes.</green>"
+      no-block: "<red>Šai nāves lādei pasaulē nav bloka.</red>"
+      teleported: "<green>Teleportēts uz spēlētāja [name] nāves lādi.</green>"

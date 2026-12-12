@@ -33,7 +33,7 @@
 
     <ciManagement>
         <system>jenkins</system>
-        <url>https://ci.codemc.org/job/BentoBoxWorld/job/DeathChest</url>
+        <url>https://ci.codemc.io/job/BentoBoxWorld/job/DeathChest</url>
     </ciManagement>
 
     <issueManagement>
@@ -44,29 +44,33 @@
     <distributionManagement>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
     </distributionManagement>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <!-- Non-Minecraft dependencies -->
         <junit.version>5.10.2</junit.version>
         <mockito.version>5.11.0</mockito.version>
-        <!-- Minecraft / BentoBox stack. Paper 26.1.2 is the version reported by
-             the servers this addon was written for, and MockBukkit publishes a
-             matching v26.1.2 artifact, so no patched test jar is needed. -->
-        <mock-bukkit.version>4.113.4</mock-bukkit.version>
-        <paper.version>26.1.2.build.74-stable</paper.version>
+        <!-- Minecraft / BentoBox stack. The addon compiles against Paper 26.4.
+             MockBukkit has no v26.4 artifact yet, and its registry validation fails
+             when the API and MockBukkit lines differ, so tests run on Paper 26.3
+             (test.paper.version, swapped in by surefire). When MockBukkit ships
+             v26.4, set test.paper.version back to paper.version and bump the
+             MockBukkit artifact with it. -->
+        <mock-bukkit.version>4.119.0</mock-bukkit.version>
+        <paper.version>26.4.build.61-alpha</paper.version>
+        <test.paper.version>26.3.build.231-stable</test.paper.version>
         <bentobox.version>3.18.1</bentobox.version>
         <!-- Revision variable removes warning about dynamic version -->
         <revision>${build.version}-SNAPSHOT</revision>
         <!-- Do not change unless you want a different name for local builds. -->
         <build.number>-LOCAL</build.number>
         <!-- This allows to change between versions. -->
-        <build.version>1.0.0</build.version>
+        <build.version>1.1.0</build.version>
         <!-- Sonar Cloud -->
         <!-- The registered project key on SonarCloud, which is not the repository name -->
         <sonar.projectKey>BentoBoxWorld_DeathChest2</sonar.projectKey>
@@ -113,13 +117,13 @@
         </repository>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
             <releases><enabled>true</enabled></releases>
             <snapshots><enabled>true</enabled></snapshots>
         </repository>
         <repository>
             <id>codemc-repo</id>
-            <url>https://repo.codemc.org/repository/maven-public/</url>
+            <url>https://repo.codemc.io/repository/maven-public/</url>
             <releases><enabled>true</enabled></releases>
             <snapshots><enabled>false</enabled></snapshots>
         </repository>
@@ -148,7 +152,7 @@
         <!-- Testing -->
         <dependency>
             <groupId>org.mockbukkit.mockbukkit</groupId>
-            <artifactId>mockbukkit-v26.1.2</artifactId>
+            <artifactId>mockbukkit-v26.3</artifactId>
             <version>${mock-bukkit.version}</version>
             <scope>test</scope>
         </dependency>
@@ -244,6 +248,17 @@
                         --add-opens java.base/java.util.jar=ALL-UNNAMED
                         --add-opens java.base/java.util.zip=ALL-UNNAMED
                     </argLine>
+                    <!-- Run the tests on the Paper line MockBukkit supports (see test.paper.version) -->
+                    <classpathDependencyExcludes>
+                        <classpathDependencyExclude>io.papermc.paper:paper-api</classpathDependencyExclude>
+                    </classpathDependencyExcludes>
+                    <additionalClasspathDependencies>
+                        <additionalClasspathDependency>
+                            <groupId>io.papermc.paper</groupId>
+                            <artifactId>paper-api</artifactId>
+                            <version>${test.paper.version}</version>
+                        </additionalClasspathDependency>
+                    </additionalClasspathDependencies>
                 </configuration>
             </plugin>
             <plugin>

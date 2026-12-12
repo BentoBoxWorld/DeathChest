@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Peti kematian"
+      description: "<gray>Siapa yang boleh membuka dan menghancurkan peti kematian pemain lain di pulau</gray>"
+      hint: "<red>Kamu tidak dapat membuka peti kematian ini.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Peti Kematian</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Item-item Anda ada di peti kematian di <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Tidak ada tempat untuk meletakkan peti kematian, jadi item-item Anda sedang disimpan untuk Anda. Gunakan <aqua>/[label] deathchest</aqua> untuk mengambilnya kembali.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "disimpan untuk Anda"
       never-expires: "tidak pernah kadaluarsa"
       minutes-left: "[number] mnt tersisa"
+      not-on-your-island: "<red>Peti kematian itu ada di pulau pemain lain, jadi kamu tidak bisa teleportasi ke sana.</red>"
       unknown-number: "<red>Tidak ada peti kematian nomor [number].</red>"
       claimed: "<green>Anda menerima [number] tumpukan item.</green>"
       nothing-to-claim: "<gray>Tidak ada yang disimpan untuk peti ini - buka saja.</gray>"
       no-block-to-visit: "<red>Peti kematian ini tidak memiliki blok di dunia. Ambil saja.</red>"
       teleported: "<green>Teleportasi ke peti kematian Anda.</green>"
     admin:
-      description: "lihat dan bersihkan peti-peti kematian"
-      parameters: "[player|purge]"
+      description: "lihat, bersihkan, dan pulihkan peti-peti kematian"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Ada [number] peti kematian yang disimpan.</green>"
       none: "<gray>[name] tidak memiliki peti kematian.</gray>"
       header: "<green>[name] memiliki [number] peti kematian:</green>"
       entry: "<aqua>[number].</aqua> <white>peti: [description]</white> <gray>meninggal di: [death]</gray>"
       purged: "<green>Peti kematian yang kadaluarsa dihapus [number] buah.</green>"
+      debug-on: "<green>Debug DeathChest sekarang AKTIF. Setiap kematian akan dilaporkan di konsol server.</green>"
+      debug-off: "<gray>Debug DeathChest sekarang nonaktif.</gray>"
+      unknown-number: "<red>[name] tidak memiliki peti kematian nomor [number].</red>"
+      given: "<green>Mengembalikan [number] tumpukan item dari peti kematian [name] kepadanya.</green>"
+      restored: "<green>Seorang admin memulihkan peti kematianmu. Kamu menerima [number] tumpukan item.</green>"
+      no-block: "<red>Peti kematian itu tidak memiliki blok di dunia.</red>"
+      teleported: "<green>Diteleportasi ke peti kematian [name].</green>"

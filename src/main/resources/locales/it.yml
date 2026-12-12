@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Casse di morte"
+      description: "<gray>Chi può aprire e rompere le casse di morte degli altri giocatori sull'isola</gray>"
+      hint: "<red>Non puoi aprire questa cassa di morte.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Cassa di morte</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>I tuoi oggetti sono in una cassa di morte a <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Non c'era nessun posto per mettere una cassa di morte, quindi i tuoi oggetti sono conservati per te. Usa <aqua>/[label] deathchest</aqua> per recuperarli.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "conservato per te"
       never-expires: "non scade"
       minutes-left: "[number] min rimanenti"
+      not-on-your-island: "<red>Quella cassa di morte è sull'isola di un altro giocatore, quindi non puoi teletrasportarti lì.</red>"
       unknown-number: "<red>Non c'è una cassa di morte numero [number].</red>"
       claimed: "<green>Hai ricevuto [number] pila(e) di oggetti.</green>"
       nothing-to-claim: "<gray>Niente è conservato per questa cassa - vai ad aprirla.</gray>"
       no-block-to-visit: "<red>Questa cassa di morte non ha un blocco nel mondo. Reclamala invece.</red>"
       teleported: "<green>Teletrasportato alla tua cassa di morte.</green>"
     admin:
-      description: "elenca e rimuove le casse di morte"
-      parameters: "[player|purge]"
+      description: "elenca, rimuove e ripristina le casse di morte"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Ci sono [number] cassa(e) di morte conservata(e).</green>"
       none: "<gray>[name] non ha casse di morte.</gray>"
       header: "<green>[name] ha [number] cassa(e) di morte:</green>"
       entry: "<aqua>[number].</aqua> <white>cassa: [description]</white> <gray>morto a: [death]</gray>"
       purged: "<green>Scaduta(e) [number] cassa(e) di morte.</green>"
+      debug-on: "<green>Il debug di DeathChest è ora ATTIVO. Ogni morte verrà segnalata nella console del server.</green>"
+      debug-off: "<gray>Il debug di DeathChest è ora disattivato.</gray>"
+      unknown-number: "<red>[name] non ha la cassa di morte numero [number].</red>"
+      given: "<green>Restituite a [name] [number] pila/e di oggetti dalla sua cassa di morte.</green>"
+      restored: "<green>Un amministratore ha ripristinato la tua cassa di morte. Hai ricevuto [number] pila/e di oggetti.</green>"
+      no-block: "<red>Quella cassa di morte non ha un blocco nel mondo.</red>"
+      teleported: "<green>Teletrasportato alla cassa di morte di [name].</green>"

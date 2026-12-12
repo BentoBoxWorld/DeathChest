@@ -1,35 +1,55 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Coffres de mort"
+      description: "<gray>Qui peut ouvrir et casser les coffres de mort des autres joueurs sur l'île</gray>"
+      hint: "<red>Tu ne peux pas ouvrir ce coffre de mort.</red>"
 deathchest:
+  # Texte flottant affiché au-dessus d'un coffre de mort. Format MiniMessage, plusieurs lignes possibles,
+  # et [player] est remplacé par le nom du joueur mort. Laisse-le vide pour désactiver
+  # les hologrammes.
+  hologram: |-
+    <gold><bold>Coffre de mort</bold></gold>
+    <yellow>[player]</yellow>
   death:
-    chest-placed: "<green>Vos objets sont dans un coffre de mort à <aqua>[world] [number], [y], [z]</aqua>.</green>"
-    stored-virtual: "<gold>Il n'y avait nulle part pour mettre un coffre de mort, donc vos objets sont stockés pour vous. Utilisez <aqua>/[label] deathchest</aqua> pour les récupérer.</gold>"
-    overflow: "<gold>Certains objets ne rentraient pas. Ils apparaîtront dans le coffre à mesure que vous le viderez.</gold>"
+    chest-placed: "<green>Tes objets sont dans un coffre de mort à <aqua>[world] [number], [y], [z]</aqua>.</green>"
+    stored-virtual: "<gold>Impossible de placer un coffre de mort, tes objets sont donc gardés de côté. Utilise <aqua>/[label] deathchest</aqua> pour les récupérer.</gold>"
+    overflow: "<gold>Certains objets ne rentraient pas. Ils apparaîtront dans le coffre au fur et à mesure que tu le videras.</gold>"
     expires: "<gray>Le coffre disparaîtra dans [number] minutes.</gray>"
   world:
     nether: "Nether"
-    the-end: "The End"
+    the-end: "L'End"
   errors:
     not-your-chest: "<red>Ce coffre de mort appartient à [name].</red>"
   commands:
     player:
-      description: "liste vos coffres de mort et récupère vos objets"
+      description: "affiche tes coffres de mort et récupère tes objets"
       parameters: "[claim|tp] [number]"
-      header: "<green>Vous avez [number] coffre(s) de mort:</green>"
+      header: "<green>Tu as [number] coffre(s) de mort :</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
-      footer: "<gray>Utilisez <aqua>/[label] deathchest claim 1</aqua> pour collecter les objets stockés, ou <aqua>/[label] deathchest tp 1</aqua> pour visiter un.</gray>"
-      none: "<gray>Vous n'avez pas de coffres de mort.</gray>"
-      held-by-addon: "gardé pour vous"
+      footer: "<gray>Utilise <aqua>/[label] deathchest claim 1</aqua> pour récupérer les objets gardés, ou <aqua>/[label] deathchest tp 1</aqua> pour t'y téléporter.</gray>"
+      none: "<gray>Tu n'as aucun coffre de mort.</gray>"
+      held-by-addon: "gardé pour toi"
       never-expires: "n'expire pas"
       minutes-left: "[number] min restantes"
+      not-on-your-island: "<red>Ce coffre de mort est sur l'île d'un autre joueur, tu ne peux donc pas t'y téléporter.</red>"
       unknown-number: "<red>Il n'y a pas de coffre de mort numéro [number].</red>"
-      claimed: "<green>Vous avez reçu [number] pile(s) d'objet(s).</green>"
-      nothing-to-claim: "<gray>Rien n'est gardé pour ce coffre - allez l'ouvrir.</gray>"
-      no-block-to-visit: "<red>Ce coffre de mort n'a pas de bloc dans le monde. Réclamez-le à la place.</red>"
-      teleported: "<green>Téléporté à votre coffre de mort.</green>"
+      claimed: "<green>Tu as reçu [number] pile(s) d'objets.</green>"
+      nothing-to-claim: "<gray>Rien n'est gardé de côté pour ce coffre : va l'ouvrir.</gray>"
+      no-block-to-visit: "<red>Ce coffre de mort n'a pas de bloc dans le monde. Récupère plutôt son contenu avec claim.</red>"
+      teleported: "<green>Tu as été téléporté à ton coffre de mort.</green>"
     admin:
-      description: "liste et purge les coffres de mort"
-      parameters: "[player|purge]"
+      description: "affiche, purge et restaure les coffres de mort"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Il y a [number] coffre(s) de mort stocké(s).</green>"
-      none: "<gray>[name] n'a pas de coffres de mort.</gray>"
-      header: "<green>[name] a [number] coffre(s) de mort:</green>"
-      entry: "<aqua>[number].</aqua> <white>coffre: [description]</white> <gray>mort à: [death]</gray>"
-      purged: "<green>Expiré [number] coffre(s) de mort.</green>"
+      none: "<gray>[name] n'a aucun coffre de mort.</gray>"
+      header: "<green>[name] a [number] coffre(s) de mort :</green>"
+      entry: "<aqua>[number].</aqua> <white>coffre : [description]</white> <gray>mort à : [death]</gray>"
+      purged: "<green>[number] coffre(s) de mort expiré(s).</green>"
+      debug-on: "<green>Le débogage de DeathChest est maintenant ACTIVÉ. Chaque mort sera signalée dans la console du serveur.</green>"
+      debug-off: "<gray>Le débogage de DeathChest est maintenant désactivé.</gray>"
+      unknown-number: "<red>[name] n'a pas de coffre de mort numéro [number].</red>"
+      given: "<green>Tu as rendu à [name] [number] pile(s) d'objets de son coffre de mort.</green>"
+      restored: "<green>Un admin a restauré ton coffre de mort. Tu as reçu [number] pile(s) d'objets.</green>"
+      no-block: "<red>Ce coffre de mort n'a pas de bloc dans le monde.</red>"
+      teleported: "<green>Tu as été téléporté au coffre de mort de [name].</green>"

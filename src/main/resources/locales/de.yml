@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Todestruhen"
+      description: "<gray>Wer die Todestruhen anderer Spieler auf der Insel öffnen und abbauen darf</gray>"
+      hint: "<red>Du kannst diese Todestruhe nicht öffnen.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Todestruhe</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Deine Gegenstände sind in einer Todestruhe bei <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Es gab keinen Platz für eine Todestruhe, daher werden deine Gegenstände für dich aufbewahrt. Verwende <aqua>/[label] deathchest</aqua> um sie zurückzubekommen.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "für dich aufbewahrt"
       never-expires: "läuft nie ab"
       minutes-left: "[number] Min verbleibend"
+      not-on-your-island: "<red>Diese Todestruhe ist auf der Insel eines anderen Spielers, daher kannst du dich nicht dorthin teleportieren.</red>"
       unknown-number: "<red>Es gibt keine Todestruhe Nummer [number].</red>"
       claimed: "<green>Du hast [number] Gegenstapel erhalten.</green>"
       nothing-to-claim: "<gray>Es gibt nichts zum Abholen für diese Truhe - öffne sie selbst.</gray>"
       no-block-to-visit: "<red>Diese Todestruhe existiert nicht in der Welt. Beanspruche sie stattdessen.</red>"
       teleported: "<green>Zu deiner Todestruhe teleportiert.</green>"
     admin:
-      description: "Zeige Todestruhen auf und lösche abgelaufene"
-      parameters: "[player|purge]"
+      description: "Zeige Todestruhen auf, lösche abgelaufene und stelle sie wieder her"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Es gibt [number] Todestruhe(n) gespeichert.</green>"
       none: "<gray>[name] hat keine Todestruhen.</gray>"
       header: "<green>[name] hat [number] Todestruhe(n):</green>"
       entry: "<aqua>[number].</aqua> <white>Kiste: [description]</white> <gray>gestorben bei: [death]</gray>"
       purged: "<green>[number] Todestruhe(n) gelöscht.</green>"
+      debug-on: "<green>DeathChest-Debug ist jetzt AN. Jeder Tod wird in der Serverkonsole gemeldet.</green>"
+      debug-off: "<gray>DeathChest-Debug ist jetzt aus.</gray>"
+      unknown-number: "<red>[name] hat keine Todestruhe Nummer [number].</red>"
+      given: "<green>[name] hat [number] Gegenstapel aus seiner Todestruhe zurückerhalten.</green>"
+      restored: "<green>Ein Admin hat deine Todestruhe wiederhergestellt. Du hast [number] Gegenstapel erhalten.</green>"
+      no-block: "<red>Diese Todestruhe existiert nicht in der Welt.</red>"
+      teleported: "<green>Zur Todestruhe von [name] teleportiert.</green>"

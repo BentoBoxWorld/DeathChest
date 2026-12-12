@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Shallow clones hurt Sonar's relevancy
-      # JDK 25: the Paper 26.1.2 and BentoBox 3.18.1 dependencies ship Java 25
+      # JDK 25: the Paper 26.4 and BentoBox 3.18.1 dependencies ship Java 25
       # bytecode (class version 69), which a JDK 21 compiler cannot read. The
       # pom still compiles this addon's own sources at release 21.
       - name: Set up JDK 25

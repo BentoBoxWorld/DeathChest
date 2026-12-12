@@ -1,4 +1,13 @@
+protection:
+  flags:
+    DEATH_CHEST_ACCESS:
+      name: "Lăzi de moarte"
+      description: "<gray>Cine poate deschide și sparge lăzile de moarte ale altor jucători pe insulă</gray>"
+      hint: "<red>Nu poți deschide această ladă de moarte.</red>"
 deathchest:
+  hologram: |-
+    <gold><bold>Ladă de moarte</bold></gold>
+    <yellow>[player]</yellow>
   death:
     chest-placed: "<green>Obiectele tale sunt într-o ladă de moarte la <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nu a fost loc pentru o ladă de moarte, deci obiectele tale sunt păstrate pentru tine. Folosește <aqua>/[label] deathchest</aqua> pentru a le recupera.</gold>"
@@ -20,16 +29,24 @@ deathchest:
       held-by-addon: "păstrate pentru tine"
       never-expires: "nu expiră niciodată"
       minutes-left: "[number] min rămaș"
+      not-on-your-island: "<red>Această ladă de moarte este pe insula altui jucător, așa că nu te poți teleporta la ea.</red>"
       unknown-number: "<red>Nu există o ladă de moarte numărul [number].</red>"
       claimed: "<green>Ai primit [number] stivă(e) de obiecte.</green>"
       nothing-to-claim: "<gray>Nu este nimic de colectat din această ladă - deschide-o singur.</gray>"
       no-block-to-visit: "<red>Această ladă de moarte nu are un bloc în lume. Recupereaz-o în schimb.</red>"
       teleported: "<green>Teleportat la lada ta de moarte.</green>"
     admin:
-      description: "Listează și șterge lezile de moarte expirate"
-      parameters: "[player|purge]"
+      description: "Listează, șterge și restaurează lăzile de moarte"
+      parameters: "[player|purge|debug|give player number|tp player number]"
       summary: "<green>Sunt [number] ladă(e) de moarte stocate.</green>"
       none: "<gray>[name] nu are lăzi de moarte.</gray>"
       header: "<green>[name] are [number] ladă(e) de moarte:</green>"
       entry: "<aqua>[number].</aqua> <white>ladă: [description]</white> <gray>a murit la: [death]</gray>"
       purged: "<green>[number] ladă(e) de moarte șterse.</green>"
+      debug-on: "<green>Depanarea DeathChest este acum ACTIVATĂ. Fiecare moarte va fi raportată în consola serverului.</green>"
+      debug-off: "<gray>Depanarea DeathChest este acum dezactivată.</gray>"
+      unknown-number: "<red>[name] nu are lada de moarte numărul [number].</red>"
+      given: "<green>I s-au returnat lui [name] [number] stivă(e) de obiecte din lada sa de moarte.</green>"
+      restored: "<green>Un administrator ți-a restaurat lada de moarte. Ai primit [number] stivă(e) de obiecte.</green>"
+      no-block: "<red>Această ladă de moarte nu are un bloc în lume.</red>"
+      teleported: "<green>Teleportat la lada de moarte a lui [name].</green>"
