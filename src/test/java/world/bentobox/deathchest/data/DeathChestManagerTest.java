@@ -362,6 +362,58 @@ class DeathChestManagerTest extends CommonTestSetup {
         assertTrue(manager.getChests(uuid).isEmpty());
     }
 
+    /**
+     * A death chest joined to an ordinary chest. Its block inventory holds one diamond, and the
+     * double chest inventory, which includes the other player's half, must not be touched.
+     */
+    private Inventory joinToADoubleChest(Inventory half) {
+        org.bukkit.block.Chest chestState = mock(org.bukkit.block.Chest.class);
+        Inventory doubleInventory = mock(Inventory.class);
+        when(chestState.getInventory()).thenReturn(doubleInventory);
+        when(chestState.getBlockInventory()).thenReturn(half);
+        ItemStack[] contents = new ItemStack[27];
+        contents[0] = new ItemStack(Material.DIAMOND);
+        when(half.getContents()).thenReturn(contents);
+        when(chestBlock.getState()).thenReturn(chestState);
+        return doubleInventory;
+    }
+
+    @Test
+    void testRestoreTakesOnlyTheDeathChestHalfOfADoubleChest() {
+        PlayerInventory playerInv = mock(PlayerInventory.class);
+        when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
+        when(mockPlayer.getInventory()).thenReturn(playerInv);
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        Inventory half = mock(Inventory.class);
+        Inventory doubleInventory = joinToADoubleChest(half);
+
+        assertEquals(1, manager.restore(mockPlayer, chest));
+
+        verify(half).clear();
+        verify(doubleInventory, never()).getContents();
+        verify(doubleInventory, never()).clear();
+    }
+
+    @Test
+    void testExpiryDropsOnlyTheDeathChestHalfOfADoubleChest() {
+        settings.setExpiryMinutes(1);
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        chest.setExpiryTime(1);
+        Inventory half = mock(Inventory.class);
+        Inventory doubleInventory = joinToADoubleChest(half);
+
+        manager.checkExpiry();
+
+        verify(half).clear();
+        verify(doubleInventory, never()).getContents();
+        verify(doubleInventory, never()).clear();
+    }
+
+    @Test
+    void testBlockInventoryOfAPlainContainerIsItsInventory() {
+        assertEquals(chestInventory, DeathChestManager.blockInventory(container));
+    }
+
     @Test
     void testClaimTwiceGivesNothingTheSecondTime() {
         PlayerInventory playerInv = mock(PlayerInventory.class);
