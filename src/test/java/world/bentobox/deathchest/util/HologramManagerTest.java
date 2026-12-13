@@ -1,8 +1,10 @@
 package world.bentobox.deathchest.util;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -41,6 +43,7 @@ import world.bentobox.deathchest.data.DeathChestRecord;
 class HologramManagerTest extends CommonTestSetup {
 
     private static final String HOLOGRAM_TEXT = "<gold><bold>Death Chest</bold></gold>\n<yellow>[player]</yellow>";
+    private static final String TIMED_TEXT = HOLOGRAM_TEXT + "\n<gray>[time]</gray>";
 
     @Mock
     private DeathChest addon;
@@ -191,6 +194,89 @@ class HologramManagerTest extends CommonTestSetup {
         holograms.onChunkLoad(new ChunkLoadEvent(chunk, false));
 
         verify(gameWorld).spawn(any(Location.class), eq(TextDisplay.class));
+    }
+
+    @Test
+    void testFormatTime() {
+        assertEquals("0:00", HologramManager.formatTime(0));
+        assertEquals("0:00", HologramManager.formatTime(-5));
+        assertEquals("1:05", HologramManager.formatTime(65));
+        assertEquals("59:59", HologramManager.formatTime(3599));
+        assertEquals("1:02:05", HologramManager.formatTime(3725));
+    }
+
+    private String spawnedText() {
+        ArgumentCaptor<Component> text = ArgumentCaptor.forClass(Component.class);
+        verify(display).text(text.capture());
+        return PlainTextComponentSerializer.plainText().serialize(text.getValue());
+    }
+
+    @Test
+    void testSpawnShowsTheTimeLeft() {
+        when(lm.get(any(), eq(HologramManager.HOLOGRAM_REF))).thenReturn(TIMED_TEXT);
+        chest.setExpiryTime(System.currentTimeMillis() + 90_000L);
+
+        holograms.spawn(chest);
+
+        assertTrue(spawnedText().contains("1:30"), "[time] should show the time left");
+    }
+
+    @Test
+    void testSpawnShowsNeverExpires() {
+        when(lm.get(any(), eq(HologramManager.HOLOGRAM_REF))).thenReturn(TIMED_TEXT);
+        chest.setExpiryTime(0);
+
+        holograms.spawn(chest);
+
+        assertTrue(spawnedText().contains("never-expires"), "A chest that never expires has no countdown");
+    }
+
+    @Test
+    void testCountdownUpdatesTheText() {
+        when(lm.get(any(), eq(HologramManager.HOLOGRAM_REF))).thenReturn(TIMED_TEXT);
+        chest.setExpiryTime(System.currentTimeMillis() + 90_000L);
+        mockedBukkit.when(() -> Bukkit.getEntity(displayId)).thenReturn(display);
+
+        holograms.spawn(chest);
+        holograms.updateCountdowns();
+
+        verify(display, times(2)).text(any(Component.class));
+    }
+
+    @Test
+    void testNoCountdownWithoutTheTimePlaceholder() {
+        mockedBukkit.when(() -> Bukkit.getEntity(displayId)).thenReturn(display);
+
+        holograms.spawn(chest);
+        holograms.updateCountdowns();
+
+        verify(display).text(any(Component.class));
+    }
+
+    @Test
+    void testCountdownForgetsAnUnloadedHologram() {
+        when(lm.get(any(), eq(HologramManager.HOLOGRAM_REF))).thenReturn(TIMED_TEXT);
+        holograms.spawn(chest);
+        mockedBukkit.when(() -> Bukkit.getEntity(displayId)).thenReturn(null);
+        holograms.updateCountdowns();
+        // Back again, but no longer tracked: only a respawn would restart its countdown
+        mockedBukkit.when(() -> Bukkit.getEntity(displayId)).thenReturn(display);
+        holograms.updateCountdowns();
+
+        verify(display).text(any(Component.class));
+    }
+
+    @Test
+    void testCountdownTaskStartsOnceAndStopsWithRemoveAll() {
+        BukkitTask task = mock(BukkitTask.class);
+        when(sch.runTaskTimer(any(), any(Runnable.class), anyLong(), anyLong())).thenReturn(task);
+
+        holograms.startCountdown();
+        holograms.startCountdown();
+        verify(sch).runTaskTimer(any(), any(Runnable.class), eq(20L), eq(20L));
+
+        holograms.removeAll();
+        verify(task).cancel();
     }
 
     @Test

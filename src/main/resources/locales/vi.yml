@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Rương chết</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Các vật phẩm của bạn trong một rương chết tại <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Không có nơi đặt rương chết, vì vậy các vật phẩm của bạn đang được lưu giữ. Sử dụng <aqua>/[label] deathchest</aqua> để lấy chúng lại.</gold>"

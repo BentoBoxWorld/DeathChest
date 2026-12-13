@@ -6,11 +6,12 @@ protection:
       hint: "<red>You cannot open this death chest.</red>"
 deathchest:
   # Floating text shown above a death chest. MiniMessage formatting, may be several lines,
-  # and [player] is replaced with the name of the player who died. Blank it to turn
-  # holograms off.
+  # [player] is replaced with the name of the player who died and [time] with a countdown
+  # to when the chest expires. Blank it to turn holograms off.
   hologram: |-
     <gold><bold>Death Chest</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Your items are in a death chest at <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>There was nowhere to put a death chest, so your items are being held for you. Use <aqua>/[label] deathchest</aqua> to get them back.</gold>"

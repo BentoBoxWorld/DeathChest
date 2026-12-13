@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Škrinja smrti</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Tvoji predmeti su u škrinji smrti na <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nije bilo mjesta za škrinju, pa se tvoji predmeti čuvaju. Koristi <aqua>/[label] deathchest</aqua> da ih dobiješ.</gold>"

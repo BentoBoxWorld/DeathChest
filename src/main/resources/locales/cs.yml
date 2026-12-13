@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Truhla smrti</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Vaše věci jsou v truhle smrti na <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nebylo se kam márnici umístit, takže vaše věci jsou nyní uschovány. Použijte <aqua>/[label] deathchest</aqua> abyste je dostali zpět.</gold>"

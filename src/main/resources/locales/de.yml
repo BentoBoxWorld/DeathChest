@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Todestruhe</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Deine Gegenstände sind in einer Todestruhe bei <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Es gab keinen Platz für eine Todestruhe, daher werden deine Gegenstände für dich aufbewahrt. Verwende <aqua>/[label] deathchest</aqua> um sie zurückzubekommen.</gold>"

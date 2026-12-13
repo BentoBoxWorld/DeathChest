@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Halálláda</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>A tárgyaid egy halálláda <aqua>[world] [number], [y], [z]</aqua> koordinátáin vannak.</green>"
     stored-virtual: "<gold>Nincs hely a halálládához, ezért a tárgyaid számunkra kerültek tárolásra. Használd az <aqua>/[label] deathchest</aqua> parancsot, hogy vissza kapd őket.</gold>"

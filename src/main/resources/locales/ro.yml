@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Ladă de moarte</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Obiectele tale sunt într-o ladă de moarte la <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Nu a fost loc pentru o ladă de moarte, deci obiectele tale sunt păstrate pentru tine. Folosește <aqua>/[label] deathchest</aqua> pentru a le recupera.</gold>"

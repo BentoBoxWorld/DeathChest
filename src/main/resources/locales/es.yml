@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Cofre mortuorio</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Tus objetos están en un cofre mortuorio en <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>No había lugar para poner un cofre mortuorio, así que tus objetos están siendo guardados. Usa <aqua>/[label] deathchest</aqua> para recuperarlos.</gold>"
