@@ -64,7 +64,7 @@
         <mock-bukkit.version>4.119.0</mock-bukkit.version>
         <paper.version>26.4.build.61-alpha</paper.version>
         <test.paper.version>26.3.build.231-stable</test.paper.version>
-        <bentobox.version>3.18.1</bentobox.version>
+        <bentobox.version>3.26.0</bentobox.version>
         <!-- Revision variable removes warning about dynamic version -->
         <revision>${build.version}-SNAPSHOT</revision>
         <!-- Do not change unless you want a different name for local builds. -->

@@ -26,7 +26,7 @@ import org.mockito.Mock;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.panels.Panel;
 import world.bentobox.bentobox.api.panels.PanelItem;
-import world.bentobox.bentobox.api.panels.builders.PanelBuilder;
+import world.bentobox.bentobox.api.panels.builders.PagedPanelBuilder;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.managers.CommandsManager;
 import world.bentobox.deathchest.CommonTestSetup;
@@ -88,7 +88,7 @@ class DeathChestPanelTest extends CommonTestSetup {
         command = new DeathChestCommand(addon, parent);
     }
 
-    private PanelBuilder builder(List<DeathChestRecord> chests) {
+    private PagedPanelBuilder builder(List<DeathChestRecord> chests) {
         return new DeathChestPanel(command, addon, user, chests).builder();
     }
 
@@ -98,26 +98,28 @@ class DeathChestPanelTest extends CommonTestSetup {
 
     @Test
     void testOneIconPerChest() {
-        PanelBuilder b = builder(List.of(physical, virtual));
+        PagedPanelBuilder b = builder(List.of(physical, virtual));
         assertEquals(2, b.getItems().size());
-        assertEquals(9, b.getSize());
+        assertEquals(2, b.getRows(), "One row of chests and the page buttons row");
         assertEquals("deathchest.panel.title", b.getName());
     }
 
     @Test
-    void testSizeGrowsWithTheChestsAndStopsAtADoubleChest() {
+    void testSizeGrowsWithTheChestsThenMorePages() {
         List<DeathChestRecord> many = new ArrayList<>();
         for (int i = 0; i < 60; i++) {
             many.add(virtual);
         }
-        assertEquals(18, builder(many.subList(0, 10)).getSize());
-        assertEquals(54, builder(many).getSize());
-        assertEquals(54, builder(many).getItems().size());
+        assertEquals(3, builder(many.subList(0, 10)).getRows());
+        PagedPanelBuilder b = builder(many);
+        assertEquals(6, b.getRows());
+        assertEquals(60, b.getItems().size(), "No chest is left out");
+        assertEquals(2, b.getPageCount());
     }
 
     @Test
     void testVirtualChestUsesADifferentIcon() {
-        PanelBuilder b = builder(List.of(physical, virtual));
+        PagedPanelBuilder b = builder(List.of(physical, virtual));
         assertEquals(Material.CHEST, b.getItems().get(0).getItem().getType());
         assertEquals(Material.ENDER_CHEST, b.getItems().get(1).getItem().getType());
     }
@@ -125,7 +127,7 @@ class DeathChestPanelTest extends CommonTestSetup {
     @Test
     void testLoreOffersOnlyWhatTheChestCanDo() {
         when(manager.readItems(virtual)).thenReturn(new ArrayList<>(List.of(new ItemStack(Material.DIRT))));
-        PanelBuilder b = builder(List.of(physical, virtual));
+        PagedPanelBuilder b = builder(List.of(physical, virtual));
 
         List<String> placed = b.getItems().get(0).getDescription();
         assertTrue(placed.contains("deathchest.panel.click-teleport"));
@@ -170,5 +172,17 @@ class DeathChestPanelTest extends CommonTestSetup {
 
         verify(user).sendMessage("deathchest.panel.gone");
         verify(manager, never()).claim(any(), any());
+    }
+
+    @Test
+    void testTeleportLineOnlyWhenAllowed() {
+        when(user.hasPermission(anyString())).thenReturn(false);
+        assertFalse(builder(List.of(physical)).getItems().get(0).getDescription().contains("deathchest.panel.click-teleport"));
+
+        when(user.hasPermission(anyString())).thenReturn(true);
+        Settings off = new Settings();
+        off.setAllowTeleport(false);
+        when(addon.getSettings()).thenReturn(off);
+        assertFalse(builder(List.of(physical)).getItems().get(0).getDescription().contains("deathchest.panel.click-teleport"));
     }
 }

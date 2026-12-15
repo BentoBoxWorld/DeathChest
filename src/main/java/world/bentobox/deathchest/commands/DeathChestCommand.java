@@ -140,6 +140,14 @@ public class DeathChestCommand extends CompositeCommand {
     }
 
     /**
+     * @param user player
+     * @return true if teleporting to chests is on and the player may do it
+     */
+    boolean canTeleport(User user) {
+        return addon.getSettings().isAllowTeleport() && user.hasPermission(getPermissionPrefix() + "deathchest.teleport");
+    }
+
+    /**
      * Teleport the player to a chest that exists in the world.
      *
      * @param user   player
@@ -147,7 +155,7 @@ public class DeathChestCommand extends CompositeCommand {
      * @return true if the teleport was started
      */
     boolean teleport(User user, DeathChestRecord chest) {
-        if (!addon.getSettings().isAllowTeleport() || !user.hasPermission(getPermissionPrefix() + "deathchest.teleport")) {
+        if (!canTeleport(user)) {
             user.sendMessage("general.errors.no-permission");
             return false;
         }

@@ -11,7 +11,7 @@ import org.eclipse.jdt.annotation.NonNull;
 
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.panels.PanelItem;
-import world.bentobox.bentobox.api.panels.builders.PanelBuilder;
+import world.bentobox.bentobox.api.panels.builders.PagedPanelBuilder;
 import world.bentobox.bentobox.api.panels.builders.PanelItemBuilder;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.deathchest.DeathChest;
@@ -27,8 +27,6 @@ import world.bentobox.deathchest.util.WorldName;
 public class DeathChestPanel {
 
     private static final String REF = "deathchest.panel.";
-    /** The largest chest inventory. */
-    private static final int MAX_SIZE = 54;
 
     private final DeathChestCommand command;
     private final DeathChest addon;
@@ -55,17 +53,19 @@ public class DeathChestPanel {
         builder().build();
     }
 
-    PanelBuilder builder() {
-        int count = Math.min(chests.size(), MAX_SIZE);
-        PanelBuilder builder = new PanelBuilder().user(user).name(user.getTranslation(REF + "title"))
-                .size(Math.max(9, (count + 8) / 9 * 9));
-        for (int i = 0; i < count; i++) {
-            builder.item(i, icon(i + 1, chests.get(i)));
+    PagedPanelBuilder builder() {
+        // One row per 9 chests plus the row for the page buttons, then more pages
+        int rows = Math.clamp((chests.size() + 8) / 9 + 1L, PagedPanelBuilder.MIN_ROWS, PagedPanelBuilder.MAX_ROWS);
+        PagedPanelBuilder builder = new PagedPanelBuilder().user(user).name(user.getTranslation(REF + "title"))
+                .rows(rows);
+        boolean canTeleport = command.canTeleport(user);
+        for (int i = 0; i < chests.size(); i++) {
+            builder.item(icon(i + 1, chests.get(i), canTeleport));
         }
         return builder;
     }
 
-    private PanelItem icon(int number, @NonNull DeathChestRecord chest) {
+    private PanelItem icon(int number, @NonNull DeathChestRecord chest, boolean canTeleport) {
         Location loc = chest.getChestLoc();
         int held = addon.getManager().readItems(chest).size();
         List<String> lore = new ArrayList<>();
@@ -79,7 +79,7 @@ public class DeathChestPanel {
         if (held > 0 || chest.getExperience() > 0) {
             lore.add(user.getTranslation(REF + "click-claim"));
         }
-        if (loc != null) {
+        if (loc != null && canTeleport) {
             lore.add(user.getTranslation(REF + "click-teleport"));
         }
         String id = chest.getUniqueId();
