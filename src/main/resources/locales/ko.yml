@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>죽음의 상자</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>당신의 아이템은 <aqua>[world] [number], [y], [z]</aqua>의 죽음의 상자에 보관되어 있습니다.</green>"
     stored-virtual: "<gold>죽음의 상자를 놓을 수 있는 장소가 없어서, 당신의 아이템은 임시 보관 중입니다. <aqua>/[label] deathchest</aqua>를 사용하여 받아가세요.</gold>"

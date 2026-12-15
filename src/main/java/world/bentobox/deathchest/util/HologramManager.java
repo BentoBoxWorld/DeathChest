@@ -14,6 +14,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.scheduler.BukkitTask;
 import org.eclipse.jdt.annotation.NonNull;
 
 import net.kyori.adventure.text.Component;
@@ -27,7 +28,9 @@ import world.bentobox.deathchest.data.DeathChestRecord;
  * <p>
  * The text comes from the {@code deathchest.hologram} locale entry, which is MiniMessage
  * formatted, may span several lines, and supports a {@code [player]} placeholder for the name
- * of the player who died. Setting the entry to an empty string turns holograms off.
+ * of the player who died and a {@code [time]} placeholder for the time left before the chest
+ * expires, which counts down every second. Setting the entry to an empty string turns holograms
+ * off.
  * <p>
  * The {@link TextDisplay} entities are deliberately not persistent: they are never written to
  * the world save, so a hologram can never be left behind by a crash or an externally deleted
@@ -41,6 +44,12 @@ public class HologramManager implements Listener {
     /** Locale reference for the hologram text. */
     static final String HOLOGRAM_REF = "deathchest.hologram";
 
+    /** Placeholder for the time left before the chest expires. */
+    static final String TIME = "[time]";
+
+    /** How often, in ticks, the countdowns are refreshed. */
+    private static final long COUNTDOWN_TICKS = 20L;
+
     /** How far above the base of the chest block the text floats. */
     private static final double Y_OFFSET = 1.25;
 
@@ -48,6 +57,11 @@ public class HologramManager implements Listener {
 
     /** Record unique id to the entity id of its hologram, live entities only. */
     private final Map<String, UUID> holograms = new HashMap<>();
+
+    /** Entity id to record, for live holograms whose text has a countdown. */
+    private final Map<UUID, DeathChestRecord> countdowns = new HashMap<>();
+
+    private BukkitTask countdownTask;
 
     public HologramManager(DeathChest addon) {
         this.addon = addon;
@@ -73,8 +87,8 @@ public class HologramManager implements Listener {
         }
         // The owner's language, or the server default if they are offline. Blank means the
         // admin has switched holograms off.
-        String raw = User.getInstance(owner).getTranslationOrNothing(HOLOGRAM_REF, "[player]",
-                String.valueOf(chest.getOwnerName()));
+        User user = User.getInstance(owner);
+        String raw = render(user, chest);
         if (raw.isBlank()) {
             return;
         }
@@ -87,6 +101,55 @@ public class HologramManager implements Listener {
         display.setBillboard(Billboard.CENTER);
         display.setPersistent(false);
         holograms.put(chest.getUniqueId(), display.getUniqueId());
+        if (user.getTranslationOrNothing(HOLOGRAM_REF).contains(TIME)) {
+            countdowns.put(display.getUniqueId(), chest);
+        }
+    }
+
+    private String render(User user, DeathChestRecord chest) {
+        return user.getTranslationOrNothing(HOLOGRAM_REF, "[player]", String.valueOf(chest.getOwnerName()),
+                TIME, timeLeft(user, chest));
+    }
+
+    private String timeLeft(User user, DeathChestRecord chest) {
+        if (chest.getExpiryTime() == 0) {
+            return user.getTranslation("deathchest.commands.player.never-expires");
+        }
+        return formatTime((chest.getExpiryTime() - System.currentTimeMillis() + 999) / 1000);
+    }
+
+    /**
+     * @param seconds seconds left, negative counts as none
+     * @return the time as m:ss, or h:mm:ss from one hour up
+     */
+    static String formatTime(long seconds) {
+        long s = Math.max(0, seconds);
+        long hours = s / 3600;
+        long minutes = s % 3600 / 60;
+        return hours > 0 ? String.format("%d:%02d:%02d", hours, minutes, s % 60)
+                : String.format("%d:%02d", minutes, s % 60);
+    }
+
+    /**
+     * Start the task that keeps the countdowns up to date. Does nothing if it is already running.
+     */
+    public void startCountdown() {
+        if (countdownTask == null) {
+            countdownTask = Bukkit.getScheduler().runTaskTimer(addon.getPlugin(), this::updateCountdowns,
+                    COUNTDOWN_TICKS, COUNTDOWN_TICKS);
+        }
+    }
+
+    void updateCountdowns() {
+        countdowns.entrySet().removeIf(e -> {
+            if (!(Bukkit.getEntity(e.getKey()) instanceof TextDisplay display)) {
+                // Gone with its chunk, the chunk load handler spawns a new one
+                return true;
+            }
+            DeathChestRecord chest = e.getValue();
+            display.text(Util.parseMiniMessageOrLegacy(render(User.getInstance(chest.getOwnerUUID()), chest)));
+            return false;
+        });
     }
 
     /**
@@ -97,6 +160,7 @@ public class HologramManager implements Listener {
     public void remove(@NonNull DeathChestRecord chest) {
         UUID id = holograms.remove(chest.getUniqueId());
         if (id != null) {
+            countdowns.remove(id);
             Entity entity = Bukkit.getEntity(id);
             if (entity != null) {
                 entity.remove();
@@ -113,9 +177,14 @@ public class HologramManager implements Listener {
     }
 
     /**
-     * Remove every live hologram. Used when the addon shuts down.
+     * Remove every live hologram and stop the countdowns. Used when the addon shuts down.
      */
     public void removeAll() {
+        if (countdownTask != null) {
+            countdownTask.cancel();
+            countdownTask = null;
+        }
+        countdowns.clear();
         holograms.values().forEach(id -> {
             Entity entity = Bukkit.getEntity(id);
             if (entity != null) {

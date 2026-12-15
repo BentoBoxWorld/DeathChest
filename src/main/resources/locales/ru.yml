@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Сундук смерти</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Ваши вещи находятся в сундуке смерти в <aqua>[world] [number], [y], [z]</aqua>.</green>"
     stored-virtual: "<gold>Нет места для размещения сундука, поэтому ваши вещи хранятся для вас. Используйте <aqua>/[label] deathchest</aqua> для их получения.</gold>"

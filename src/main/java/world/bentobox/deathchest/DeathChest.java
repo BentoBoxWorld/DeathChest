@@ -82,6 +82,7 @@ public class DeathChest extends Addon {
         registerListener(new DeathDebugListener(this));
 
         holograms.spawnAll();
+        holograms.startCountdown();
         startExpiryTask();
         if (settings.isDebug()) {
             DeathDebugListener.dumpState(this);

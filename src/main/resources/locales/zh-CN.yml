@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>死亡箱</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>您的物品保存在 <aqua>[world] [number], [y], [z]</aqua> 的死亡箱中。</green>"
     stored-virtual: "<gold>无法放置死亡箱，您的物品已被插件保管。使用 <aqua>/[label] deathchest</aqua> 取回。</gold>"

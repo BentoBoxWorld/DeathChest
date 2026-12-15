@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>Ölüm Sandığı</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>Eşyalarınız <aqua>[world] [number], [y], [z]</aqua> konumunda bir ölüm sandığında.</green>"
     stored-virtual: "<gold>Ölüm sandığı koyacak yer olmadığı için eşyalarınız sizin için bekletiliyor. Geri almak için <aqua>/[label] deathchest</aqua> kullanın.</gold>"

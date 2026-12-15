@@ -8,6 +8,7 @@ deathchest:
   hologram: |-
     <gold><bold>デスチェスト</bold></gold>
     <yellow>[player]</yellow>
+    <gray>[time]</gray>
   death:
     chest-placed: "<green>あなたのアイテムは <aqua>[world] [number], [y], [z]</aqua> のデスチェストに保存されました。</green>"
     stored-virtual: "<gold>デスチェストを置く場所がなかったため、あなたのアイテムは一時保管されています。 <aqua>/[label] deathchest</aqua> を使用して取得してください。</gold>"
