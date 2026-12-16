@@ -1,4 +1,5 @@
 # DeathChest addon configuration file
+# See the documentation at https://docs.bentobox.world/en/latest/addons/DeathChest/
 #
 # DeathChest saves a player's items into a chest when they die instead of
 # dropping them. Unlike generic death chest plugins, it understands islands:
@@ -34,6 +35,7 @@ chest:
   search-depth: 16
   #
   # How many minutes a death chest lasts before it expires. 0 means never.
+  # The [gamemode].deathchest.expiry.<number> permission overrides this per player.
   expiry-minutes: 60
   #
   # What to do when a death chest expires.
@@ -46,14 +48,30 @@ chest:
   #
   # Maximum number of death chests a player may have at once.
   # When exceeded, the oldest chest is expired early. 0 means unlimited.
+  # The [gamemode].deathchest.maxchests.<number> permission overrides this per player.
   max-per-player: 3
   #
-  # Let island team members open each other's death chests.
-  # If false, only the owner can open their own chest.
+  # Default for the DEATH_CHEST_ACCESS island flag, which island owners can change
+  # in their island settings. true lets island members open each other's death chests,
+  # false leaves it to the island owner. The owner of a chest can always open it.
+  # Other players can only open the chest while its owner is still in the island's team.
+  # Changing this needs a server restart, because the flag is registered at startup.
   team-access: true
   #
   # Stop death chests being blown up by creepers, TNT and so on.
   protect-from-explosions: true
+  #
+  # Stop hoppers and hopper minecarts pulling items out of death chests.
+  protect-from-hoppers: true
+pvp:
+  #
+  # Let a player who kills another player open and break the victim's death chest,
+  # so PvP kills can be looted. The victim keeps access too. Off by default,
+  # because most game modes are co-operative.
+  # When on, a player killed on an island that has PvP turned on gets their chest at the
+  # kill site, so the killer can reach it, even if it is not the victim's island. The
+  # island's own protection, such as who may open containers, still applies.
+  killer-can-loot: false
 experience:
   #
   # Store the player's experience in the chest and give it back when it is opened.
@@ -71,3 +89,10 @@ commands:
   # Allow '/[label] deathchest tp <number>' to teleport the player to their chest.
   # Players still need the [gamemode].deathchest.teleport permission.
   allow-teleport: true
+#
+# Write a detailed report of every death to the server console: which world it
+# was in, whether another plugin kept the inventory or took the drops, and where
+# the chest ended up. Turn this on if death chests are not appearing and you
+# need to find out why. It can also be toggled in game, without a restart, with
+# '/<gamemode>admin deathchest debug'.
+debug: false

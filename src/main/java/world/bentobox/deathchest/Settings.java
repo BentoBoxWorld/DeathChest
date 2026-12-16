@@ -27,6 +27,7 @@ public class Settings implements ConfigObject {
     }
 
     @ConfigComment("DeathChest addon configuration file")
+    @ConfigComment("See the documentation at https://docs.bentobox.world/en/latest/addons/DeathChest/")
     @ConfigComment("")
     @ConfigComment("DeathChest saves a player's items into a chest when they die instead of")
     @ConfigComment("dropping them. Unlike generic death chest plugins, it understands islands:")
@@ -71,6 +72,7 @@ public class Settings implements ConfigObject {
 
     @ConfigComment("")
     @ConfigComment("How many minutes a death chest lasts before it expires. 0 means never.")
+    @ConfigComment("The [gamemode].deathchest.expiry.<number> permission overrides this per player.")
     @ConfigEntry(path = "chest.expiry-minutes")
     private int expiryMinutes = 60;
 
@@ -89,12 +91,16 @@ public class Settings implements ConfigObject {
     @ConfigComment("")
     @ConfigComment("Maximum number of death chests a player may have at once.")
     @ConfigComment("When exceeded, the oldest chest is expired early. 0 means unlimited.")
+    @ConfigComment("The [gamemode].deathchest.maxchests.<number> permission overrides this per player.")
     @ConfigEntry(path = "chest.max-per-player")
     private int maxChestsPerPlayer = 3;
 
     @ConfigComment("")
-    @ConfigComment("Let island team members open each other's death chests.")
-    @ConfigComment("If false, only the owner can open their own chest.")
+    @ConfigComment("Default for the DEATH_CHEST_ACCESS island flag, which island owners can change")
+    @ConfigComment("in their island settings. true lets island members open each other's death chests,")
+    @ConfigComment("false leaves it to the island owner. The owner of a chest can always open it.")
+    @ConfigComment("Other players can only open the chest while its owner is still in the island's team.")
+    @ConfigComment("Changing this needs a server restart, because the flag is registered at startup.")
     @ConfigEntry(path = "chest.team-access")
     private boolean teamAccess = true;
 
@@ -102,6 +108,21 @@ public class Settings implements ConfigObject {
     @ConfigComment("Stop death chests being blown up by creepers, TNT and so on.")
     @ConfigEntry(path = "chest.protect-from-explosions")
     private boolean protectFromExplosions = true;
+
+    @ConfigComment("")
+    @ConfigComment("Stop hoppers and hopper minecarts pulling items out of death chests.")
+    @ConfigEntry(path = "chest.protect-from-hoppers")
+    private boolean protectFromHoppers = true;
+
+    @ConfigComment("")
+    @ConfigComment("Let a player who kills another player open and break the victim's death chest,")
+    @ConfigComment("so PvP kills can be looted. The victim keeps access too. Off by default,")
+    @ConfigComment("because most game modes are co-operative.")
+    @ConfigComment("When on, a player killed on an island that has PvP turned on gets their chest at the")
+    @ConfigComment("kill site, so the killer can reach it, even if it is not the victim's island. The")
+    @ConfigComment("island's own protection, such as who may open containers, still applies.")
+    @ConfigEntry(path = "pvp.killer-can-loot")
+    private boolean killerCanLoot = false;
 
     @ConfigComment("")
     @ConfigComment("Store the player's experience in the chest and give it back when it is opened.")
@@ -124,6 +145,15 @@ public class Settings implements ConfigObject {
     @ConfigComment("Players still need the [gamemode].deathchest.teleport permission.")
     @ConfigEntry(path = "commands.allow-teleport")
     private boolean allowTeleport = true;
+
+    @ConfigComment("")
+    @ConfigComment("Write a detailed report of every death to the server console: which world it")
+    @ConfigComment("was in, whether another plugin kept the inventory or took the drops, and where")
+    @ConfigComment("the chest ended up. Turn this on if death chests are not appearing and you")
+    @ConfigComment("need to find out why. It can also be toggled in game, without a restart, with")
+    @ConfigComment("'/<gamemode>admin deathchest debug'.")
+    @ConfigEntry(path = "debug")
+    private boolean debug = false;
 
     // ------------------------------------------------------------------------
     // Getters and setters
@@ -226,6 +256,22 @@ public class Settings implements ConfigObject {
         this.protectFromExplosions = protectFromExplosions;
     }
 
+    public boolean isProtectFromHoppers() {
+        return protectFromHoppers;
+    }
+
+    public boolean isKillerCanLoot() {
+        return killerCanLoot;
+    }
+
+    public void setKillerCanLoot(boolean killerCanLoot) {
+        this.killerCanLoot = killerCanLoot;
+    }
+
+    public void setProtectFromHoppers(boolean protectFromHoppers) {
+        this.protectFromHoppers = protectFromHoppers;
+    }
+
     public boolean isStoreExperience() {
         return storeExperience;
     }
@@ -259,5 +305,13 @@ public class Settings implements ConfigObject {
 
     public void setAllowTeleport(boolean allowTeleport) {
         this.allowTeleport = allowTeleport;
+    }
+
+    public boolean isDebug() {
+        return debug;
+    }
+
+    public void setDebug(boolean debug) {
+        this.debug = debug;
     }
 }

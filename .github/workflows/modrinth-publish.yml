@@ -1,0 +1,87 @@
+name: Publish to Modrinth
+
+# Triggers when you publish a GitHub Release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. 1.1.0)'
+        required: true
+        type: string
+      changelog:
+        description: 'Changelog / release notes (markdown)'
+        required: false
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # 1. Download the shaded JAR already attached to the GitHub release instead of
+      #    rebuilding from source. Rebuilding couples publishing to every third-party
+      #    dependency repo being reachable (e.g. repo.fancyplugins.de), so an outage
+      #    there blocks Modrinth even when a good jar already exists on the release.
+      - name: Download release JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TAG:-}" ]; then echo "::error::No release tag to download from"; exit 1; fi
+          mkdir -p target
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "DeathChest-${TAG}.jar" \
+            --dir target
+          echo "Downloaded:"
+          ls -l target
+
+      # 2. Upload the JAR to Modrinth
+      #
+      #    Prerequisites — add these secrets in your GitHub repo settings
+      #    (Settings → Secrets and variables → Actions):
+      #
+      #      MODRINTH_TOKEN  — personal access token from https://modrinth.com/settings/pats
+      #                        (scope: "Create versions")
+      #      MODRINTH_PROJECT_ID — your Modrinth project ID, visible on your project page
+      #                        under the three-dot menu ("Copy ID")
+      #
+      - name: Publish to Modrinth
+        uses: cloudnode-pro/modrinth-publish@150bec632db186f87c686435b29c55e7543107ea # v2
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project: ${{ secrets.MODRINTH_PROJECT_ID }}
+
+          # Use the release tag, or the manually supplied tag when triggered via workflow_dispatch
+          version: ${{ github.event.release.tag_name || inputs.tag }}
+
+          # Use the GitHub release body, or the manually supplied changelog for workflow_dispatch
+          changelog: ${{ github.event.release.body || inputs.changelog }}
+
+          # Release channel — auto-detected from version string:
+          #   *-alpha → alpha, *-beta → beta, anything else → release
+          # Override here if needed: release | beta | alpha
+          # channel: release
+
+          # DeathChest is a BentoBox addon that also loads as a Paper plugin
+          loaders: |-
+            paper
+            purpur
+
+          # Minecraft versions this release supports.
+          # Update this list when you start supporting newer or older MC versions.
+          # You can use exact versions (1.21.1) or patterns (1.21.x not supported by this action).
+          game-versions: |-
+            26.1.2
+            26.2
+            26.3
+            26.4
+
+          # Path to the JAR attached to the release (Jenkins builds DeathChest-<version>.jar)
+          # Note: glob patterns are not supported; use the release tag directly.
+          files: target/DeathChest-${{ github.event.release.tag_name || inputs.tag }}.jar

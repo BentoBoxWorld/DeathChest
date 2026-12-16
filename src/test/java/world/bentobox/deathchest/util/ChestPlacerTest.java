@@ -24,6 +24,8 @@ import org.mockito.Mock;
 
 import com.google.common.collect.ImmutableSet;
 
+import world.bentobox.bentobox.database.objects.Island;
+import world.bentobox.bentobox.lists.Flags;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.deathchest.CommonTestSetup;
 import world.bentobox.deathchest.DeathChest;
@@ -150,6 +152,68 @@ class ChestPlacerTest extends CommonTestSetup {
         assertTrue(result.isPresent());
         assertFalse(result.get().atDeathSite());
         assertEquals("island-1", result.get().island().getUniqueId());
+    }
+
+    /**
+     * Someone else's island at x=500, with ground to stand on, where the player was killed.
+     */
+    private Island killedOnAnotherIsland(Location death, boolean pvpOn) {
+        Island otherIsland = mock(Island.class);
+        when(otherIsland.getMemberSet()).thenReturn(ImmutableSet.of(java.util.UUID.randomUUID()));
+        when(otherIsland.getUniqueId()).thenReturn("killers-island");
+        when(otherIsland.onIsland(any(Location.class))).thenReturn(true);
+        when(otherIsland.isAllowed(Flags.PVP_OVERWORLD)).thenReturn(pvpOn);
+        when(im.getProtectedIslandAt(death)).thenReturn(Optional.of(otherIsland));
+        solid.put(key(500, ISLAND_SURFACE_Y, 500), true);
+        return otherIsland;
+    }
+
+    @Test
+    void testLootableKillOnAPvpIslandKeepsTheChestAtTheKillSite() {
+        Location death = new Location(gameWorld, 500, ISLAND_SURFACE_Y + 1, 500);
+        killedOnAnotherIsland(death, true);
+
+        Optional<Placement> result = placer.findSpot(uuid, death, true);
+
+        assertTrue(result.isPresent());
+        assertTrue(result.get().atDeathSite());
+        assertEquals("killers-island", result.get().island().getUniqueId());
+        assertEquals(500, result.get().location().getBlockX());
+    }
+
+    @Test
+    void testLootableKillWhereThatIslandHasPvpOffGoesToTheVictimsIsland() {
+        Location death = new Location(gameWorld, 500, ISLAND_SURFACE_Y + 1, 500);
+        killedOnAnotherIsland(death, false);
+
+        Optional<Placement> result = placer.findSpot(uuid, death, true);
+
+        assertTrue(result.isPresent());
+        assertFalse(result.get().atDeathSite());
+        assertEquals("island-1", result.get().island().getUniqueId());
+    }
+
+    @Test
+    void testKillThatIsNotLootableGoesToTheVictimsIsland() {
+        Location death = new Location(gameWorld, 500, ISLAND_SURFACE_Y + 1, 500);
+        killedOnAnotherIsland(death, true);
+
+        Optional<Placement> result = placer.findSpot(uuid, death, false);
+
+        assertTrue(result.isPresent());
+        assertFalse(result.get().atDeathSite());
+    }
+
+    @Test
+    void testLootableKillOverTheVoidStillGoesToTheVictimsIsland() {
+        Location death = new Location(gameWorld, 500, -120, 500);
+        killedOnAnotherIsland(death, true);
+        solid.remove(key(500, ISLAND_SURFACE_Y, 500));
+
+        Optional<Placement> result = placer.findSpot(uuid, death, true);
+
+        assertTrue(result.isPresent());
+        assertFalse(result.get().atDeathSite(), "The chest must not be left hanging in the void");
     }
 
     @Test

@@ -3,6 +3,7 @@ package world.bentobox.deathchest.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,9 +33,11 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Container;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +54,7 @@ import world.bentobox.bentobox.util.Util;
 import world.bentobox.deathchest.CommonTestSetup;
 import world.bentobox.deathchest.DeathChest;
 import world.bentobox.deathchest.Settings;
+import world.bentobox.deathchest.util.HologramManager;
 
 /**
  * Tests the death chest manager: creation, lookup, claiming and expiry.
@@ -68,6 +73,8 @@ class DeathChestManagerTest extends CommonTestSetup {
     private Inventory chestInventory;
     @Mock
     private Block chestBlock;
+    @Mock
+    private HologramManager holograms;
 
     private MockedStatic<DatabaseSetup> mockDb;
     private Settings settings;
@@ -92,6 +99,7 @@ class DeathChestManagerTest extends CommonTestSetup {
 
         settings = new Settings();
         when(addon.getSettings()).thenReturn(settings);
+        when(addon.getHolograms()).thenReturn(holograms);
         when(addon.getIslands()).thenReturn(im);
         when(addon.getPlugin()).thenReturn(plugin);
         when(addon.getLogger()).thenReturn(java.util.logging.Logger.getLogger("DeathChestManagerTest"));
@@ -172,6 +180,21 @@ class DeathChestManagerTest extends CommonTestSetup {
         assertEquals("island-1", chest.getIslandId());
         verify(chestBlock).setType(Material.CHEST, false);
         assertTrue(manager.getChestAt(chest.getChestLoc()).isPresent());
+        verify(holograms).spawn(chest);
+        assertNull(chest.getKillerUUID(), "Not a PvP death");
+    }
+
+    @Test
+    void testCreateChestRecordsTheKiller() {
+        Player killer = mock(Player.class);
+        UUID killerId = UUID.randomUUID();
+        when(killer.getUniqueId()).thenReturn(killerId);
+        when(mockPlayer.getKiller()).thenReturn(killer);
+
+        DeathChestRecord chest = manager.createChest(mockPlayer,
+                new ArrayList<>(List.of(new ItemStack(Material.DIAMOND))), 0);
+
+        assertEquals(killerId, chest.getKillerUUID());
     }
 
     /**
@@ -277,6 +300,30 @@ class DeathChestManagerTest extends CommonTestSetup {
         assertFalse(chests.stream().anyMatch(r -> r.getUniqueId().equals(first.getUniqueId())));
     }
 
+    private void givePermission(String permission) {
+        when(iwm.getPermissionPrefix(any())).thenReturn("bskyblock.");
+        when(mockPlayer.getEffectivePermissions())
+                .thenReturn(Set.of(new PermissionAttachmentInfo(mockPlayer, permission, null, true)));
+    }
+
+    @Test
+    void testMaxChestsPermissionOverridesConfig() {
+        settings.setMaxChestsPerPlayer(1);
+        givePermission("bskyblock.deathchest.maxchests.3");
+        for (int i = 0; i < 3; i++) {
+            manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        }
+        assertEquals(3, manager.getChests(uuid).size());
+    }
+
+    @Test
+    void testExpiryPermissionOverridesConfig() {
+        settings.setExpiryMinutes(60);
+        givePermission("bskyblock.deathchest.expiry.120");
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        assertEquals(chest.getDeathTime() + 120 * 60_000L, chest.getExpiryTime());
+    }
+
     @Test
     void testUnlimitedChestsWhenMaxIsZero() {
         settings.setMaxChestsPerPlayer(0);
@@ -316,6 +363,74 @@ class DeathChestManagerTest extends CommonTestSetup {
     }
 
     @Test
+    void testRestoreGivesEverythingAndDeletesTheRecord() {
+        PlayerInventory playerInv = mock(PlayerInventory.class);
+        when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
+        when(mockPlayer.getInventory()).thenReturn(playerInv);
+        when(im.getProtectedIslandAt(any(Location.class))).thenReturn(Optional.empty());
+        when(im.getIsland(any(World.class), any(UUID.class))).thenReturn(null);
+        DeathChestRecord chest = manager.createChest(mockPlayer,
+                new ArrayList<>(List.of(new ItemStack(Material.DIAMOND, 2))), 30);
+
+        assertEquals(1, manager.restore(mockPlayer, chest));
+
+        verify(mockPlayer).giveExp(30);
+        assertTrue(manager.getChests(uuid).isEmpty());
+    }
+
+    /**
+     * A death chest joined to an ordinary chest. Its block inventory holds one diamond, and the
+     * double chest inventory, which includes the other player's half, must not be touched.
+     */
+    private Inventory joinToADoubleChest(Inventory half) {
+        org.bukkit.block.Chest chestState = mock(org.bukkit.block.Chest.class);
+        Inventory doubleInventory = mock(Inventory.class);
+        when(chestState.getInventory()).thenReturn(doubleInventory);
+        when(chestState.getBlockInventory()).thenReturn(half);
+        ItemStack[] contents = new ItemStack[27];
+        contents[0] = new ItemStack(Material.DIAMOND);
+        when(half.getContents()).thenReturn(contents);
+        when(chestBlock.getState()).thenReturn(chestState);
+        return doubleInventory;
+    }
+
+    @Test
+    void testRestoreTakesOnlyTheDeathChestHalfOfADoubleChest() {
+        PlayerInventory playerInv = mock(PlayerInventory.class);
+        when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
+        when(mockPlayer.getInventory()).thenReturn(playerInv);
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        Inventory half = mock(Inventory.class);
+        Inventory doubleInventory = joinToADoubleChest(half);
+
+        assertEquals(1, manager.restore(mockPlayer, chest));
+
+        verify(half).clear();
+        verify(doubleInventory, never()).getContents();
+        verify(doubleInventory, never()).clear();
+    }
+
+    @Test
+    void testExpiryDropsOnlyTheDeathChestHalfOfADoubleChest() {
+        settings.setExpiryMinutes(1);
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        chest.setExpiryTime(1);
+        Inventory half = mock(Inventory.class);
+        Inventory doubleInventory = joinToADoubleChest(half);
+
+        manager.checkExpiry();
+
+        verify(half).clear();
+        verify(doubleInventory, never()).getContents();
+        verify(doubleInventory, never()).clear();
+    }
+
+    @Test
+    void testBlockInventoryOfAPlainContainerIsItsInventory() {
+        assertEquals(chestInventory, DeathChestManager.blockInventory(container));
+    }
+
+    @Test
     void testClaimTwiceGivesNothingTheSecondTime() {
         PlayerInventory playerInv = mock(PlayerInventory.class);
         when(playerInv.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
@@ -345,6 +460,7 @@ class DeathChestManagerTest extends CommonTestSetup {
         manager.delete(chest);
         assertTrue(manager.getAllChests().isEmpty());
         assertTrue(manager.getChestAt(loc).isEmpty());
+        verify(holograms).remove(chest);
     }
 
     @Test
@@ -355,6 +471,15 @@ class DeathChestManagerTest extends CommonTestSetup {
         manager.removeIslandChests(island);
 
         assertTrue(manager.getAllChests().isEmpty());
+    }
+
+    @Test
+    void testHasPlacedChestsFollowsCreateAndDelete() {
+        assertFalse(manager.hasPlacedChests());
+        DeathChestRecord chest = manager.createChest(mockPlayer, new ArrayList<>(), 0);
+        assertTrue(manager.hasPlacedChests());
+        manager.delete(chest);
+        assertFalse(manager.hasPlacedChests());
     }
 
     @Test
@@ -404,5 +529,6 @@ class DeathChestManagerTest extends CommonTestSetup {
 
         assertTrue(chest.isVirtual());
         assertFalse(manager.getAllChests().isEmpty(), "Held items must survive the block going away");
+        verify(holograms).remove(chest);
     }
 }
