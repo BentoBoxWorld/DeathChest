@@ -22,10 +22,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>This death chest belongs to [name].</red>"
+  panel:
+    title: "Death chests"
+    chest: "<gold>Death chest [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] item stack(s) held for you</gray>"
+    click-claim: "<yellow>Left click to claim held items</yellow>"
+    click-teleport: "<yellow>Right click to teleport</yellow>"
+    gone: "<red>That death chest is no longer there.</red>"
   commands:
     player:
       description: "list your death chests and get your items back"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>You have [number] death chest(s):</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Use <aqua>/[label] deathchest claim 1</aqua> to collect held items, or <aqua>/[label] deathchest tp 1</aqua> to visit one.</gray>"

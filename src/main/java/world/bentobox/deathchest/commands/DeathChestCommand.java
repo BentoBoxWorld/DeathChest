@@ -15,13 +15,14 @@ import world.bentobox.deathchest.data.DeathChestRecord;
 import world.bentobox.deathchest.util.WorldName;
 
 /**
- * {@code /<gamemode> deathchest} - list your death chests, claim items the addon is holding
- * for you, or teleport to a chest.
+ * {@code /<gamemode> deathchest} - open a panel of your death chests, list them in chat, claim
+ * items the addon is holding for you, or teleport to a chest.
  *
  * @author tastybento
  */
 public class DeathChestCommand extends CompositeCommand {
 
+    private static final String LIST = "list";
     private static final String CLAIM = "claim";
     private static final String TELEPORT = "tp";
 
@@ -57,6 +58,10 @@ public class DeathChestCommand extends CompositeCommand {
             return true;
         }
         if (args.isEmpty()) {
+            new DeathChestPanel(this, addon, user, chests).open();
+            return true;
+        }
+        if (args.size() == 1 && args.get(0).equalsIgnoreCase(LIST)) {
             listChests(user, chests);
             return true;
         }
@@ -104,7 +109,7 @@ public class DeathChestCommand extends CompositeCommand {
      * @param chest  chest record
      * @return a human readable time until expiry
      */
-    private String timeLeft(User user, DeathChestRecord chest) {
+    String timeLeft(User user, DeathChestRecord chest) {
         if (chest.getExpiryTime() == 0) {
             return user.getTranslation("deathchest.commands.player.never-expires");
         }
@@ -120,7 +125,7 @@ public class DeathChestCommand extends CompositeCommand {
      * @param chest  chest record
      * @return true
      */
-    private boolean claim(User user, DeathChestRecord chest) {
+    boolean claim(User user, DeathChestRecord chest) {
         int given = addon.getManager().claim(user.getPlayer(), chest);
         if (given == 0) {
             user.sendMessage("deathchest.commands.player.nothing-to-claim");
@@ -135,14 +140,22 @@ public class DeathChestCommand extends CompositeCommand {
     }
 
     /**
+     * @param user player
+     * @return true if teleporting to chests is on and the player may do it
+     */
+    boolean canTeleport(User user) {
+        return addon.getSettings().isAllowTeleport() && user.hasPermission(getPermissionPrefix() + "deathchest.teleport");
+    }
+
+    /**
      * Teleport the player to a chest that exists in the world.
      *
      * @param user   player
      * @param chest  chest record
      * @return true if the teleport was started
      */
-    private boolean teleport(User user, DeathChestRecord chest) {
-        if (!addon.getSettings().isAllowTeleport() || !user.hasPermission(getPermissionPrefix() + "deathchest.teleport")) {
+    boolean teleport(User user, DeathChestRecord chest) {
+        if (!canTeleport(user)) {
             user.sendMessage("general.errors.no-permission");
             return false;
         }
@@ -181,7 +194,7 @@ public class DeathChestCommand extends CompositeCommand {
     @Override
     public Optional<List<String>> tabComplete(User user, String alias, List<String> args) {
         if (args.size() == 2) {
-            return Optional.of(List.of(CLAIM, TELEPORT));
+            return Optional.of(List.of(LIST, CLAIM, TELEPORT));
         }
         if (args.size() == 3) {
             int count = addon.getManager().getChests(user.getUniqueId()).size();

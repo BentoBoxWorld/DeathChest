@@ -112,7 +112,7 @@ class DeathChestCommandTest extends CommonTestSetup {
     void testListShowsEveryChest() {
         when(manager.getChests(uuid)).thenReturn(List.of(physical, virtual));
 
-        assertTrue(command.execute(user, "deathchest", List.of()));
+        assertTrue(command.execute(user, "deathchest", List.of("list")));
 
         // One "entry" line per chest, plus the header and footer
         verify(user, org.mockito.Mockito.times(2)).sendMessage(anyString(), anyString(), anyString(), anyString(),
@@ -221,7 +221,7 @@ class DeathChestCommandTest extends CommonTestSetup {
         when(manager.getChests(uuid)).thenReturn(List.of(physical, virtual));
 
         assertTrue(command.tabComplete(user, "deathchest", List.of("deathchest", "")).orElseThrow()
-                .containsAll(List.of("claim", "tp")));
+                .containsAll(List.of("list", "claim", "tp")));
         assertTrue(command.tabComplete(user, "deathchest", List.of("deathchest", "claim", "")).orElseThrow()
                 .containsAll(List.of("1", "2")));
     }

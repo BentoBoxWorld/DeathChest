@@ -22,10 +22,19 @@ deathchest:
     the-end: "L'End"
   errors:
     not-your-chest: "<red>Ce coffre de mort appartient à [name].</red>"
+  panel:
+    title: "Coffres de mort"
+    chest: "<gold>Coffre de mort [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] pile(s) d'objets gardée(s) pour toi</gray>"
+    click-claim: "<yellow>Clic gauche pour récupérer les objets gardés</yellow>"
+    click-teleport: "<yellow>Clic droit pour te téléporter</yellow>"
+    gone: "<red>Ce coffre de mort n'existe plus.</red>"
   commands:
     player:
       description: "affiche tes coffres de mort et récupère tes objets"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Tu as [number] coffre(s) de mort :</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Utilise <aqua>/[label] deathchest claim 1</aqua> pour récupérer les objets gardés, ou <aqua>/[label] deathchest tp 1</aqua> pour t'y téléporter.</gray>"
