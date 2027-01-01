@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Peti kematian ini milik [name].</red>"
+  panel:
+    title: "Peti kematian"
+    chest: "<gold>Peti kematian [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] tumpukan item disimpan untuk Anda</gray>"
+    click-claim: "<yellow>Klik kiri untuk mengambil item yang disimpan</yellow>"
+    click-teleport: "<yellow>Klik kanan untuk teleportasi</yellow>"
+    gone: "<red>Peti kematian itu sudah tidak ada.</red>"
   commands:
     player:
       description: "lihat peti-peti kematian Anda dan ambil item Anda kembali"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Anda memiliki [number] peti kematian:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Gunakan <aqua>/[label] deathchest claim 1</aqua> untuk mengumpulkan item yang disimpan, atau <aqua>/[label] deathchest tp 1</aqua> untuk mengunjungi salah satu.</gray>"

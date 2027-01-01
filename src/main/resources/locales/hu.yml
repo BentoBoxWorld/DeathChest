@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Ez a halálláda [name]-é.</red>"
+  panel:
+    title: "Halálládák"
+    chest: "<gold>Halálláda [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] tárgycsomag megőrizve számodra</gray>"
+    click-claim: "<yellow>Bal kattintás a megőrzött tárgyak átvételéhez</yellow>"
+    click-teleport: "<yellow>Jobb kattintás a teleportáláshoz</yellow>"
+    gone: "<red>Ez a halálláda már nem létezik.</red>"
   commands:
     player:
       description: "Felsorolja a halálládáidat és visszakéri a tárgyaidat"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>[number] halálládád van:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Használd az <aqua>/[label] deathchest claim 1</aqua> parancsot a tárolt tárgyak összegyűjtéséhez, vagy az <aqua>/[label] deathchest tp 1</aqua> parancsot az egyik meglátogatásához.</gray>"

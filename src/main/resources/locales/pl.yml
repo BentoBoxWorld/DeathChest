@@ -19,10 +19,19 @@ deathchest:
     the-end: "End"
   errors:
     not-your-chest: "<red>Ta skrzynia śmierci należy do gracza [name].</red>"
+  panel:
+    title: "Skrzynie śmierci"
+    chest: "<gold>Skrzynia śmierci [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>Liczba stosów przechowywanych dla ciebie: [number]</gray>"
+    click-claim: "<yellow>Kliknij lewym, aby odebrać przechowywane przedmioty</yellow>"
+    click-teleport: "<yellow>Kliknij prawym, aby się teleportować</yellow>"
+    gone: "<red>Ta skrzynia śmierci już nie istnieje.</red>"
   commands:
     player:
       description: "lista twoich skrzyń śmierci i odzyskanie przedmiotów"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Masz [number] skrzynie śmierci:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Użyj <aqua>/[label] deathchest claim 1</aqua> aby odzyskać przechowywane przedmioty, lub <aqua>/[label] deathchest tp 1</aqua> aby odwiedzić jedną.</gray>"

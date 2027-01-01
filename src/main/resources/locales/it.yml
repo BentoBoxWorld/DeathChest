@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Questa cassa di morte appartiene a [name].</red>"
+  panel:
+    title: "Casse di morte"
+    chest: "<gold>Cassa di morte [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] pila/e di oggetti conservata/e per te</gray>"
+    click-claim: "<yellow>Clic sinistro per recuperare gli oggetti conservati</yellow>"
+    click-teleport: "<yellow>Clic destro per teletrasportarti</yellow>"
+    gone: "<red>Quella cassa di morte non esiste più.</red>"
   commands:
     player:
       description: "elenca le tue casse di morte e recupera i tuoi oggetti"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Hai [number] cassa(e) di morte:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Usa <aqua>/[label] deathchest claim 1</aqua> per raccogliere gli oggetti conservati, o <aqua>/[label] deathchest tp 1</aqua> per visitarne uno.</gray>"
@@ -43,7 +52,7 @@ deathchest:
       none: "<gray>[name] non ha casse di morte.</gray>"
       header: "<green>[name] ha [number] cassa(e) di morte:</green>"
       entry: "<aqua>[number].</aqua> <white>cassa: [description]</white> <gray>morto a: [death]</gray>"
-      purged: "<green>Scaduta(e) [number] cassa(e) di morte.</green>"
+      purged: "<green>[number] cassa/e di morte scaduta/e rimossa/e.</green>"
       debug-on: "<green>Il debug di DeathChest è ora ATTIVO. Ogni morte verrà segnalata nella console del server.</green>"
       debug-off: "<gray>Il debug di DeathChest è ora disattivato.</gray>"
       unknown-number: "<red>[name] non ha la cassa di morte numero [number].</red>"

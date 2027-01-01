@@ -19,10 +19,19 @@ deathchest:
     the-end: "Край"
   errors:
     not-your-chest: "<red>Цей сундук смерті належить [name].</red>"
+  panel:
+    title: "Сундуки смерті"
+    chest: "<gold>Сундук смерті [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>Стаків предметів на зберіганні: [number]</gray>"
+    click-claim: "<yellow>ЛКМ, щоб забрати збережені предмети</yellow>"
+    click-teleport: "<yellow>ПКМ, щоб телепортуватися</yellow>"
+    gone: "<red>Цього сундука смерті більше немає.</red>"
   commands:
     player:
       description: "список ваших сундуків смерті та отримання предметів"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>У вас є [number] сундук(и) смерті:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Використайте <aqua>/[label] deathchest claim 1</aqua> для збору предметів або <aqua>/[label] deathchest tp 1</aqua> для відвідування.</gray>"
