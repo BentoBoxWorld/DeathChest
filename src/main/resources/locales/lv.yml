@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Šī nāves lāde pieder [name].</red>"
+  panel:
+    title: "Nāves lādes"
+    chest: "<gold>Nāves lāde [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>Jums glabāto priekšmetu kaudžu skaits: [number]</gray>"
+    click-claim: "<yellow>Kreisais klikšķis, lai saņemtu glabātos priekšmetus</yellow>"
+    click-teleport: "<yellow>Labais klikšķis, lai teleportētos</yellow>"
+    gone: "<red>Šī nāves lāde vairs neeksistē.</red>"
   commands:
     player:
       description: "rādīt savas nāves lādes un iegūt preces"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Jums ir [number] nāves lāde/lādes:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Izmantojiet <aqua>/[label] deathchest claim 1</aqua> lai iegūtu turējamās preces, vai <aqua>/[label] deathchest tp 1</aqua> lai apmeklētu vienu.</gray>"

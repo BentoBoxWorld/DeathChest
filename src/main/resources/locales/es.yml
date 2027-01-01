@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Este cofre mortuorio pertenece a [name].</red>"
+  panel:
+    title: "Cofres mortuorios"
+    chest: "<gold>Cofre mortuorio [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] pila(s) de objetos guardada(s) para ti</gray>"
+    click-claim: "<yellow>Clic izquierdo para reclamar los objetos guardados</yellow>"
+    click-teleport: "<yellow>Clic derecho para teletransportarte</yellow>"
+    gone: "<red>Ese cofre mortuorio ya no existe.</red>"
   commands:
     player:
       description: "enumera tus cofres mortuorios y recupera tus objetos"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Tienes [number] cofre(s) mortuorio(s):</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Usa <aqua>/[label] deathchest claim 1</aqua> para recopilar objetos guardados, o <aqua>/[label] deathchest tp 1</aqua> para visitar uno.</gray>"
@@ -43,7 +52,7 @@ deathchest:
       none: "<gray>[name] no tiene cofres mortuorios.</gray>"
       header: "<green>[name] tiene [number] cofre(s) mortuorio(s):</green>"
       entry: "<aqua>[number].</aqua> <white>cofre: [description]</white> <gray>murió en: [death]</gray>"
-      purged: "<green>Expiró [number] cofre(s) mortuorio(s).</green>"
+      purged: "<green>[number] cofre(s) mortuorio(s) expirado(s) eliminado(s).</green>"
       debug-on: "<green>La depuración de DeathChest está ahora ACTIVADA. Cada muerte se informará en la consola del servidor.</green>"
       debug-off: "<gray>La depuración de DeathChest está ahora desactivada.</gray>"
       unknown-number: "<red>[name] no tiene el cofre mortuorio número [number].</red>"

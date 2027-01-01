@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Diese Todestruhe gehört [name].</red>"
+  panel:
+    title: "Todestruhen"
+    chest: "<gold>Todestruhe [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] Gegenstandsstapel für dich aufbewahrt</gray>"
+    click-claim: "<yellow>Linksklick, um aufbewahrte Gegenstände abzuholen</yellow>"
+    click-teleport: "<yellow>Rechtsklick zum Teleportieren</yellow>"
+    gone: "<red>Diese Todestruhe existiert nicht mehr.</red>"
   commands:
     player:
       description: "Zeige deine Todestruhen auf und hole deine Gegenstände zurück"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Du hast [number] Todestruhe(n):</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Verwende <aqua>/[label] deathchest claim 1</aqua> um aufbewahrte Gegenstände zu sammeln, oder <aqua>/[label] deathchest tp 1</aqua> um eine zu besuchen.</gray>"

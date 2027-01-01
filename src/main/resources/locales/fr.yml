@@ -6,8 +6,8 @@ protection:
       hint: "<red>Tu ne peux pas ouvrir ce coffre de mort.</red>"
 deathchest:
   # Texte flottant affiché au-dessus d'un coffre de mort. Format MiniMessage, plusieurs lignes possibles,
-  # et [player] est remplacé par le nom du joueur mort. Laisse-le vide pour désactiver
-  # les hologrammes.
+  # [player] est remplacé par le nom du joueur mort et [time] par le temps restant avant
+  # la disparition du coffre. Laisse-le vide pour désactiver les hologrammes.
   hologram: |-
     <gold><bold>Coffre de mort</bold></gold>
     <yellow>[player]</yellow>
@@ -55,7 +55,7 @@ deathchest:
       none: "<gray>[name] n'a aucun coffre de mort.</gray>"
       header: "<green>[name] a [number] coffre(s) de mort :</green>"
       entry: "<aqua>[number].</aqua> <white>coffre : [description]</white> <gray>mort à : [death]</gray>"
-      purged: "<green>[number] coffre(s) de mort expiré(s).</green>"
+      purged: "<green>[number] coffre(s) de mort expiré(s) supprimé(s).</green>"
       debug-on: "<green>Le débogage de DeathChest est maintenant ACTIVÉ. Chaque mort sera signalée dans la console du serveur.</green>"
       debug-off: "<gray>Le débogage de DeathChest est maintenant désactivé.</gray>"
       unknown-number: "<red>[name] n'a pas de coffre de mort numéro [number].</red>"

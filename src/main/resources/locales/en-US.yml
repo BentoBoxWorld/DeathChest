@@ -55,7 +55,7 @@ deathchest:
       none: "<gray>[name] has no death chests.</gray>"
       header: "<green>[name] has [number] death chest(s):</green>"
       entry: "<aqua>[number].</aqua> <white>chest: [description]</white> <gray>died at: [death]</gray>"
-      purged: "<green>Expired [number] death chest(s).</green>"
+      purged: "<green>Removed [number] expired death chest(s).</green>"
       debug-on: "<green>DeathChest debug is now ON. Every death will be reported in the server console.</green>"
       debug-off: "<gray>DeathChest debug is now off.</gray>"
       unknown-number: "<red>[name] has no death chest number [number].</red>"
