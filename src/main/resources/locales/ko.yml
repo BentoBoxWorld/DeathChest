@@ -19,10 +19,19 @@ deathchest:
     the-end: "디 엔드"
   errors:
     not-your-chest: "<red>이 죽음의 상자는 [name]의 것입니다.</red>"
+  panel:
+    title: "죽음의 상자"
+    chest: "<gold>죽음의 상자 [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>아이템 스택 [number]개 임시 보관 중</gray>"
+    click-claim: "<yellow>좌클릭하여 보관 중인 아이템 받기</yellow>"
+    click-teleport: "<yellow>우클릭하여 텔레포트</yellow>"
+    gone: "<red>그 죽음의 상자는 더 이상 존재하지 않습니다.</red>"
   commands:
     player:
       description: "당신의 죽음의 상자를 나열하고 아이템을 회수합니다"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>당신은 죽음의 상자 [number]개를 가지고 있습니다:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray><aqua>/[label] deathchest claim 1</aqua>를 사용하여 임시 보관 아이템을 회수하거나, <aqua>/[label] deathchest tp 1</aqua>로 상자를 방문할 수 있습니다.</gray>"

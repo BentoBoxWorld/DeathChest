@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Ova škrinja smrti pripada igraču [name].</red>"
+  panel:
+    title: "Škrinje smrti"
+    chest: "<gold>Škrinja smrti [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>Broj hrpa predmeta koje se čuvaju za tebe: [number]</gray>"
+    click-claim: "<yellow>Lijevi klik za preuzimanje sačuvanih predmeta</yellow>"
+    click-teleport: "<yellow>Desni klik za teleportiranje</yellow>"
+    gone: "<red>Ta škrinja smrti više ne postoji.</red>"
   commands:
     player:
       description: "popis tvojih škrinja smrti i povratak predmeta"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Imaš [number] škrinje(u) smrti:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Koristi <aqua>/[label] deathchest claim 1</aqua> za povratak čuvanih predmeta, ili <aqua>/[label] deathchest tp 1</aqua> da posjetiš jedan.</gray>"

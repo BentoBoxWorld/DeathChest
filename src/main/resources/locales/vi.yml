@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Rương chết này thuộc về [name].</red>"
+  panel:
+    title: "Rương chết"
+    chest: "<gold>Rương chết [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>[number] chồng vật phẩm đang được lưu giữ cho bạn</gray>"
+    click-claim: "<yellow>Nhấp chuột trái để nhận vật phẩm được lưu giữ</yellow>"
+    click-teleport: "<yellow>Nhấp chuột phải để dịch chuyển</yellow>"
+    gone: "<red>Rương chết đó không còn tồn tại.</red>"
   commands:
     player:
       description: "liệt kê các rương chết của bạn và lấy lại các vật phẩm"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>Bạn có [number] rương chết:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Sử dụng <aqua>/[label] deathchest claim 1</aqua> để lấy các vật phẩm được lưu giữ, hoặc <aqua>/[label] deathchest tp 1</aqua> để ghé thăm một cái.</gray>"

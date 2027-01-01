@@ -19,10 +19,19 @@ deathchest:
     the-end: "ジ・エンド"
   errors:
     not-your-chest: "<red>このデスチェストは [name] のものです。</red>"
+  panel:
+    title: "デスチェスト"
+    chest: "<gold>デスチェスト [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>アイテムスタック [number] 個を一時保管中</gray>"
+    click-claim: "<yellow>左クリックで保管中のアイテムを受け取る</yellow>"
+    click-teleport: "<yellow>右クリックでテレポート</yellow>"
+    gone: "<red>そのデスチェストはもう存在しません。</red>"
   commands:
     player:
       description: "デスチェストを一覧表示し、アイテムを回収します"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>あなたはデスチェスト [number] 個を持っています:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray><aqua>/[label] deathchest claim 1</aqua> で一時保管されたアイテムを回収するか、<aqua>/[label] deathchest tp 1</aqua> でチェストを訪れてください。</gray>"

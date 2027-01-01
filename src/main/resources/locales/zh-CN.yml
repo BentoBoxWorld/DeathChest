@@ -19,10 +19,19 @@ deathchest:
     the-end: "末地"
   errors:
     not-your-chest: "<red>这个死亡箱属于 [name]。</red>"
+  panel:
+    title: "死亡箱"
+    chest: "<gold>死亡箱 [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>为您保管了 [number] 组物品</gray>"
+    click-claim: "<yellow>左键点击取回被保管的物品</yellow>"
+    click-teleport: "<yellow>右键点击传送</yellow>"
+    gone: "<red>那个死亡箱已不存在。</red>"
   commands:
     player:
       description: "列出您的死亡箱并取回物品"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>您有 [number] 个死亡箱：</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>使用 <aqua>/[label] deathchest claim 1</aqua> 来收取保管的物品，或使用 <aqua>/[label] deathchest tp 1</aqua> 访问死亡箱。</gray>"

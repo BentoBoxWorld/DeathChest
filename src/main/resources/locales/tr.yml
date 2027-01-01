@@ -19,10 +19,19 @@ deathchest:
     the-end: "The End"
   errors:
     not-your-chest: "<red>Bu ölüm sandığı [name]'e ait.</red>"
+  panel:
+    title: "Ölüm sandıkları"
+    chest: "<gold>Ölüm sandığı [number]</gold>"
+    where: "<white>[description]</white>"
+    time: "<gray>[time]</gray>"
+    held: "<gray>Sizin için bekletilen [number] eşya yığını</gray>"
+    click-claim: "<yellow>Bekletilen eşyaları almak için sol tıklayın</yellow>"
+    click-teleport: "<yellow>Işınlanmak için sağ tıklayın</yellow>"
+    gone: "<red>Bu ölüm sandığı artık yok.</red>"
   commands:
     player:
       description: "ölüm sandıklarınızı listeleyin ve eşyalarınızı geri alın"
-      parameters: "[claim|tp] [number]"
+      parameters: "[list|claim|tp] [number]"
       header: "<green>[number] ölüm sandığınız var:</green>"
       entry: "<aqua>[number].</aqua> <white>[description]</white> <gray>([time])</gray>"
       footer: "<gray>Bekletilen eşyaları almak için <aqua>/[label] deathchest claim 1</aqua> kullanın ya da birini ziyaret etmek için <aqua>/[label] deathchest tp 1</aqua> kullanın.</gray>"
